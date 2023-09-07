@@ -14,6 +14,13 @@ foreach ($file in $files) {
     $PreProcessTemplate = Join-Path $PSScriptRoot "preprocess.xslt"
     $InFile = Join-Path $PSScriptRoot "$file.xml"
     #$Template = Join-Path $PSScriptRoot 'html' "$file.xslt"
+
+    if (!(Test-Path -Path $PreXmlOutDir))
+    {
+        New-Item -ItemType Directory -Path $PreXmlOutDir
+    }
+
+    Write-Host "$PSScriptRoot\transform.ps1" -Infile $Infile -Template $PreProcessTemplate -Outfile $PreOutFile -ParameterString "output.filename=$file output.directory=$PreXmlOutDir"
     & "$PSScriptRoot\transform.ps1" -Infile $Infile -Template $PreProcessTemplate -Outfile $PreOutFile -ParameterString "output.filename=$file output.directory=$PreXmlOutDir"
     # & "$PSScriptRoot\transform.ps1" -Infile $($file.Infile) -Template $($file.Template) -Outfile $($file.Outfile)
 }
