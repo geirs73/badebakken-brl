@@ -98,8 +98,8 @@ Tilstand boligmasse:
     - Alderen er stort sett fra installasjonen, men enkelte har montert senere etter å ha kontaktet Smartly
 - Fellesrom:
   - Kjøkken ble oppgradert i 201x
-  - Gangarealer ble malt og fikk nytt gulvbelegg
-  - Festsal fikk nytt gulvbelegg samtidig, men dette ble igjen skiftet ut etter at det var rørbrudd hos kommunen ute i gaten i 201x (forsikringssak)
+  - Gangarealer og festsal ble malt og fikk nytt gulvbelegg
 - Lekeapparater:
   - Piratskip som står mellom M234 og M232 ble kjøpt inn i 201x
   
+  Se også [vedlikehold, drift og investeringer](orgadm/vedlikehold_drift_investeringer.md)
