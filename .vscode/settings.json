@@ -161,7 +161,7 @@
     "xml.format.emptyElements": "collapse",
     "xml.format.joinCommentLines": true,
     "vssolution.xmlClosingTagSpace": false,
-    "editor.wordBasedSuggestions": false,
+    "editor.wordBasedSuggestions": "off",
     "xml.format.grammarAwareFormatting": true,
     "xml.format.enforceQuoteStyle": "preferred",
     "xml.format.spaceBeforeEmptyCloseTag": true,
