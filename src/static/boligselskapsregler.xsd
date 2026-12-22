@@ -76,9 +76,17 @@
     <xs:attributeGroup ref="r:ag_id" />
   </xs:complexType>
 
+  <xs:complexType name="typ_tittel">
+    <xs:simpleContent>
+      <xs:extension base="xs:token">
+        <xs:attributeGroup ref="r:ag_permanent_id" />
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
   <xs:complexType name="typ_kapittel">
     <xs:sequence>
-      <xs:element name="tittel" type="xs:token" minOccurs="1" />
+      <xs:element name="tittel" type="r:typ_tittel" minOccurs="1" />
       <xs:element name="paragraf" type="r:typ_paragraf" minOccurs="0" maxOccurs="unbounded" />
     </xs:sequence>
     <xs:attributeGroup ref="r:ag_regel" />
@@ -87,7 +95,7 @@
 
   <xs:complexType name="typ_paragraf">
     <xs:sequence>
-      <xs:element name="tittel" type="xs:token" minOccurs="0" />
+      <xs:element name="tittel" type="r:typ_tittel" minOccurs="0" />
       <xs:choice minOccurs="0" maxOccurs="1">
         <xs:sequence minOccurs="0" maxOccurs="unbounded">
           <xs:element name="p" type="r:typ_punktum" minOccurs="0" maxOccurs="unbounded" />

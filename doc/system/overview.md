@@ -51,7 +51,7 @@ Materializing a pre-filtered XML snapshot for each `<revisjon>` date solves two 
 
 ### 3.2 Sentence ID & Hash Enrichment — [`process-rules.ps1`](../../src/static/process-rules.ps1)
 
-Computes a 64-character lowercase hex SHA-256 `hash` and generates (or preserves) a 12-character lowercase hex permanent ID (`pid`) on every `<p>` (*punktum*) and `<ledd-p>` (single-sentence subsection) element. See [`process-rules.md`](process-rules.md) for full details.
+Computes a 64-character lowercase hex SHA-256 `hash` and generates (or preserves) a 12-character lowercase hex permanent ID (`pid`) on every `<p>` (*punktum*), `<ledd-p>` (single-sentence subsection shorthand), and non-document `<tittel>` (`<kapittel>`/`<paragraf>`) element. See [`process-rules.md`](process-rules.md) for full details.
 
 ### 3.3 Preprocess Stage 1: Date Inheritance — [`preprocess1.xslt`](../../src/static/preprocess1.xslt)
 

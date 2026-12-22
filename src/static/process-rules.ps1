@@ -2,11 +2,12 @@
 
 <#
 .SYNOPSIS
-    Computes SHA-256 content hashes and permanent IDs (pid) for <p> and <ledd-p> elements in a rule-set XML document.
+    Computes SHA-256 content hashes and permanent IDs (pid) for <p>, <ledd-p>, and non-document <tittel> elements in a rule-set XML document.
 
 .DESCRIPTION
     Reads a Norwegian housing company rule-set XML document (such as vedtekter.xml or ordensregler.xml),
-    iterates over all <p> (punktum / sentence) and <ledd-p> (single-sentence subsection) elements in the
+    iterates over all <p> (punktum / sentence), <ledd-p> (single-sentence subsection shorthand), and <tittel>
+    (heading/title for <kapittel> and <paragraf>, excluding document-level <dokument>/<tittel>) elements in the
     root element's XML namespace, and sets two attributes on each matching element:
 
       - hash: 64-character lowercase hexadecimal SHA-256 digest of the element's UTF-8 text content after
@@ -25,7 +26,7 @@
     Defaults to 'output/vedtekter-eksempel-proc.xml' relative to this script's directory.
 
 .PARAMETER PreserveExistingPid
-    When specified, keeps any existing non-empty 'pid' attribute on <p> and <ledd-p> elements instead of
+    When specified, keeps any existing non-empty 'pid' attribute on <p>, <ledd-p>, and non-document <tittel> elements instead of
     generating and overwriting it with a new random value. The 'hash' attribute is always recomputed.
 
 .PARAMETER OmitXmlDeclaration
@@ -87,15 +88,21 @@ if ($null -eq $doc -or $null -eq $doc.Root) {
 }
 
 $ns = $doc.Root.Name.Namespace
+$tittelName = $ns + 'tittel'
+$dokumentName = $ns + 'dokument'
 $targetNames = [System.Collections.Generic.HashSet[System.Xml.Linq.XName]]::new([System.Xml.Linq.XName[]]@(
     ($ns + 'p'),
-    ($ns + 'ledd-p')
+    ($ns + 'ledd-p'),
+    $tittelName
 ))
 
 $randomBytes = [byte[]]::new(6)
 
 foreach ($element in $doc.Root.Descendants()) {
     if (-not $targetNames.Contains($element.Name)) {
+        continue
+    }
+    if ($element.Name -eq $tittelName -and $null -ne $element.Parent -and $element.Parent.Name -eq $dokumentName) {
         continue
     }
 
