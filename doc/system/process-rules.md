@@ -2,7 +2,7 @@
 
 ## 1. Purpose & Overview
 
-[`process-rules.ps1`](../../src/static/process-rules.ps1) is a PowerShell 7.5+ script that reads a Norwegian housing company (*boligselskap* / *borettslag*) rule-set XML document, computes a SHA-256 content hash and generates (or preserves) a permanent ID (`pid`) for every `<p>` (*punktum* / sentence), `<ledd-p>` (single-sentence subsection shorthand), and non-document `<tittel>` (heading/title for `<kapittel>` and `<paragraf>`) element, and writes the updated XML document to an output file.
+[`process-rules.ps1`](../../src/static/process-rules.ps1) is a PowerShell 7.5+ script that reads a Norwegian housing company (*boligselskap* / *borettslag*) rule-set XML document, computes a SHA-256 content hash and generates (or preserves) a permanent ID (`pid`) for every `<p>` (*punktum* / sentence), `<ledd-p>` (single-sentence subsection shorthand), `<punkt>` (list item), and non-document `<tittel>` (heading/title for `<kapittel>` and `<paragraf>`) element, and writes the updated XML document to an output file.
 
 It replaces the legacy C# `Processor` CLI in `src/processor/`.
 
@@ -41,7 +41,7 @@ Source: [`src/static/process-rules.ps1`](../../src/static/process-rules.ps1)
 | --- | --- | --- | --- |
 | `-Infile` | `string` | `$PSScriptRoot/vedtekter.xml` | Path to the input rule-set XML file. Resolved relative to the caller's working directory if provided, or the script directory by default. |
 | `-Outfile` | `string` | `$PSScriptRoot/output/vedtekter-eksempel-proc.xml` | Path for the processed output XML file. Missing parent directories are created automatically. |
-| `-PreserveExistingPid` | `switch` | `$false` | Preserves any existing non-empty `pid` attribute on `<p>`, `<ledd-p>`, and non-document `<tittel>` elements instead of overwriting it with a newly generated random ID. `hash` is always recomputed. |
+| `-PreserveExistingPid` | `switch` | `$false` | Preserves any existing non-empty `pid` attribute on `<p>`, `<ledd-p>`, `<punkt>`, and non-document `<tittel>` elements instead of overwriting it with a newly generated random ID. `hash` is always recomputed. |
 | `-OmitXmlDeclaration` | `switch` | `$false` | Omits `<?xml version="1.0" encoding="utf-8"?>` and writes UTF-8 **without** a byte-order mark (BOM), matching the source XML files and XSLT stylesheets. |
 
 ---
@@ -69,10 +69,10 @@ Source: [`src/static/process-rules.ps1`](../../src/static/process-rules.ps1)
 1. **Namespace Resolution:**
    - Reads the root element's XML namespace (`$ns = $doc.Root.Name.Namespace`; for `vedtekter.xml` and `ordensregler.xml`, `urn:net.yxney.boligselskapsregler`). If the root has no namespace, `$ns` is `XNamespace.None`.
 2. **Element Query:**
-   - Iterates over `$doc.Root.Descendants()` in document order, matching elements whose `XName` is `$ns + 'p'`, `$ns + 'ledd-p'`, or `$ns + 'tittel'`.
+   - Iterates over `$doc.Root.Descendants()` in document order, matching elements whose `XName` is `$ns + 'p'`, `$ns + 'ledd-p'`, `$ns + 'punkt'`, or `$ns + 'tittel'`.
    - Document-level `<dokument>/<tittel>` elements are explicitly excluded and left untouched.
-   - **No temporal or version filtering:** Processes `<p>`, `<ledd-p>`, and non-document `<tittel>` across all `<dokument>` versions (e.g., historical `v1` and current `v2`) and expired elements (`gyldig-til="..."`).
-   - **Element-name specificity:** Only `<p>`, `<ledd-p>`, and `<kapittel>`/`<paragraf>` `<tittel>` elements are processed; other sentence/list elements (`<pf>`, `<paragraf-p>`, `<punkt>`, `<punkt-f>`) and document-level `<dokument>/<tittel>` are untouched, even though `<punkt>` shares `r:typ_punktum` in [`boligselskapsregler.xsd`](../../src/static/boligselskapsregler.xsd).
+   - **No temporal or version filtering:** Processes `<p>`, `<ledd-p>`, `<punkt>`, and non-document `<tittel>` across all `<dokument>` versions (e.g., historical `v1` and current `v2`) and expired elements (`gyldig-til="..."`).
+   - **Element-name specificity:** Only `<p>`, `<ledd-p>`, `<punkt>`, and `<kapittel>`/`<paragraf>` `<tittel>` elements are processed; other sentence/list elements (`<pf>`, `<paragraf-p>`, `<punkt-f>`) and document-level `<dokument>/<tittel>` are untouched.
 3. **Per-Element Mutation (in-place on `$doc`):**
    - **Whitespace normalization:** Extracts `$element.Value` and replaces every run of one or more **Unicode** whitespace characters (`\s+` in .NET default Unicode mode, matching `[\f\n\r\t\v\x85\p{Z}]` including NBSP `\u00A0`) with a single ASCII space (`' '`).
      - Leading and trailing whitespace inside the element is **not** trimmed—if present, it collapses to a single leading/trailing `' '`.
@@ -100,4 +100,4 @@ Source: [`src/static/process-rules.ps1`](../../src/static/process-rules.ps1)
 
 ## 5. Schema Alignment & Notes
 
-- **XSD alignment:** [`boligselskapsregler.xsd`](../../src/static/boligselskapsregler.xsd) defines both `pid` (`xs:hexBinary`, length `6` bytes) and `hash` (`xs:hexBinary`, length `32` bytes) in `ag_permanent_id`, which is included on `<p>` and `<ledd-p>` (`typ_punktum` → `typ_setning` → `ag_id_optional`) and on `<kapittel><tittel>` and `<paragraf><tittel>` (`typ_tittel`). Document-level `<dokument><tittel>` does not include `ag_permanent_id`. The script does not perform XSD validation itself, but its 12-hex-char `pid` and 64-hex-char SHA-256 `hash` values conform to those schema types.
+- **XSD alignment:** [`boligselskapsregler.xsd`](../../src/static/boligselskapsregler.xsd) defines both `pid` (`xs:hexBinary`, length `6` bytes) and `hash` (`xs:hexBinary`, length `32` bytes) in `ag_permanent_id`, which is included on `<p>`, `<ledd-p>`, and `<punkt>` (`typ_punktum` → `typ_setning` → `ag_id_optional`) and on `<kapittel><tittel>` and `<paragraf><tittel>` (`typ_tittel`). Document-level `<dokument><tittel>` does not include `ag_permanent_id`. The script does not perform XSD validation itself, but its 12-hex-char `pid` and 64-hex-char SHA-256 `hash` values conform to those schema types.
