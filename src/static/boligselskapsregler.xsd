@@ -12,10 +12,10 @@
 
   <xs:complexType name="typ_regelsett">
     <xs:sequence>
-      <xs:element name="versjoner" minOccurs="0">
+      <xs:element name="revisjoner" minOccurs="0">
         <xs:complexType>
           <xs:sequence>
-            <xs:element name="versjon" type="r:typ_versjon" minOccurs="0" maxOccurs="unbounded" />
+            <xs:element name="revisjon" type="r:typ_revisjon" minOccurs="0" maxOccurs="unbounded" />
           </xs:sequence>
         </xs:complexType>
       </xs:element>
@@ -29,7 +29,7 @@
     </xs:sequence>
   </xs:complexType>
 
-  <xs:complexType name="typ_versjon">
+  <xs:complexType name="typ_revisjon">
     <xs:all>
       <xs:element name="vedtak" type="xs:normalizedString" />
       <xs:element name="beskrivelse" type="xs:normalizedString" minOccurs="0" />

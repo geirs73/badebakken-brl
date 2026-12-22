@@ -1,14 +1,14 @@
 <regelsett xmlns="urn:net.yxney.boligselskapsregler" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <!-- The schema is bound using catalog.xml -->
-  <versjoner>
-    <versjon gyldig-fra="1987-01-01" dokument-id="v1">
+  <revisjoner>
+    <revisjon gyldig-fra="1987-01-01" dokument-id="v1">
       <vedtak>Lorem ipsum</vedtak>
       <beskrivelse>Lorem ipsum</beskrivelse>
       <endringer>
         <endring handling="tillegg" referanse="v1" />
       </endringer>
-    </versjon>
-    <versjon gyldig-fra="2005-08-15" vedtaksdato="2005-04-11" dokument-id="v2">
+    </revisjon>
+    <revisjon gyldig-fra="2005-08-15" vedtaksdato="2005-04-11" dokument-id="v2">
       <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
         1987, med senere endringer og sist den 11. april 2005</vedtak>
       <beskrivelse>Bakgrunnen for nye vedtekter var at Stortinget hadde
@@ -20,9 +20,9 @@
         <endring handling="sletting" referanse="v1" />
         <endring handling="tillegg" referanse="v2" />
       </endringer>
-    </versjon>
+    </revisjon>
 
-    <versjon gyldig-fra="2009-05-07" dokument-id="v2">
+    <revisjon gyldig-fra="2009-05-07" dokument-id="v2">
       <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
         1987, med senere endringer og sist den 7. mai 2009</vedtak>
       <beskrivelse>Ny paragraf §2-4 om sammenslåing av
@@ -30,9 +30,9 @@
       <endringer>
         <endring handling="tillegg" referanse="v2_k2_5" />
       </endringer>
-    </versjon>
+    </revisjon>
 
-    <versjon gyldig-fra="2011-05-18" dokument-id="v2">
+    <revisjon gyldig-fra="2011-05-18" dokument-id="v2">
       <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
         1987, med senere endringer og sist den 18. mai 2011</vedtak>
       <beskrivelse />
@@ -40,17 +40,17 @@
         <endring handling="tillegg" referanse="v2_k5_1_8_v1" />
         <endring handling="tillegg" referanse="v2_k5_2_6_v1" />
       </endringer>
-    </versjon>
+    </revisjon>
 
-    <versjon gyldig-fra="2012-08-20" dokument-id="v2">
+    <revisjon gyldig-fra="2012-08-20" dokument-id="v2">
       <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
         1987, med senere endringer og sist den 20. august 2012</vedtak>
       <endringer>
         <endring handling="tillegg" referanse="v2_k2_5" />
       </endringer>
-    </versjon>
+    </revisjon>
 
-    <versjon gyldig-fra="2014-06-05" dokument-id="v2">
+    <revisjon gyldig-fra="2014-06-05" dokument-id="v2">
       <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
         1987, med senere endringer og sist den 5. juni 2014</vedtak>
       <endringer>
@@ -60,25 +60,25 @@
         <endring handling="tillegg" referanse="v2_k5_1_10" />
         <endring handling="tillegg" referanse="v2_k5_3" />
       </endringer>
-    </versjon>
+    </revisjon>
 
-    <versjon gyldig-fra="2015-06-03" dokument-id="v2">
+    <revisjon gyldig-fra="2015-06-03" dokument-id="v2">
       <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
         1987, med senere endringer og sist den 3. juni 2015</vedtak>
       <endringer>
         <endring handling="tillegg" referanse="v2_k2_7" />
       </endringer>
-    </versjon>
+    </revisjon>
 
-    <versjon gyldig-fra="2016-06-01" dokument-id="v2">
+    <revisjon gyldig-fra="2016-06-01" dokument-id="v2">
       <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
         1987, med senere endringer og sist den 1. juni 2016</vedtak>
       <endringer>
         <endring handling="tillegg" referanse="v2_k5_2_7" />
       </endringer>
-    </versjon>
+    </revisjon>
 
-    <versjon gyldig-fra="2018-05-31" dokument-id="v2">
+    <revisjon gyldig-fra="2018-05-31" dokument-id="v2">
       <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
         1987, med senere endringer og sist den 31. mai 2018</vedtak>
       <endringer>
@@ -86,9 +86,9 @@
         <endring handling="tillegg" referanse="v2_k2_4_6" />
         <endring handling="tillegg" referanse="v2_k2_4_7" />
       </endringer>
-    </versjon>
+    </revisjon>
 
-    <versjon gyldig-fra="2023-05-30" dokument-id="v2">
+    <revisjon gyldig-fra="2023-05-30" dokument-id="v2">
       <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
         1987, med senere endringer og sist den 30. mai 2023</vedtak>
       <beskrivelse />
@@ -102,9 +102,9 @@
         <endring handling="sletting" referanse="v2_k5_2_6_v1" />
         <endring handling="tillegg" referanse="v2_k5_2_6_v2" />
       </endringer>
-    </versjon>
+    </revisjon>
 
-  </versjoner>
+  </revisjoner>
 
   <dokumenter>
     <dokument nummerert-under="true" id="v2" gyldig-fra="2005-07-01" pid="2dc4167fb26d" erstatter="v1">

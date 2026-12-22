@@ -9,20 +9,20 @@
     <xsl:output method="html" indent="yes" encoding="utf-8" omit-xml-declaration="yes"/>
 
     <!-- <xsl:variable name="rot" select="/r:dokument"/> -->
-    <!-- <xsl:variable name="versjoner" select="/r:dokument/r:versjoner"/> -->
+    <!-- <xsl:variable name="revisjoner" select="/r:dokument/r:revisjoner"/> -->
 
     <!-- <xsl:template match="$rot"> <xsl:apply-templates select="@* | node()"/> </xsl:template> <xsl:template match="@* | node() |
     comment()"> <xsl:copy> <xsl:apply-templates select="@* | node() "/> </xsl:copy> </xsl:template> -->
 
     <!-- rot-node -->
     <xsl:template match="/r:regelsett">
-        <xsl:apply-templates select="r:versjoner"/>
+        <xsl:apply-templates select="r:revisjoner"/>
     </xsl:template>
-    <xsl:template match="r:versjon">
-        <xsl:variable name="versjon" select="@gyldig-fra"/>
+    <xsl:template match="r:revisjon">
+        <xsl:variable name="revisjon" select="@gyldig-fra"/>
         <xsl:variable name="dokumentId" select="@dokument-id"/>
 
-        <xsl:message><xsl:text>Fant versjon: </xsl:text><xsl:value-of
+        <xsl:message><xsl:text>Fant revisjon: </xsl:text><xsl:value-of
                 select="@gyldig-fra"/></xsl:message>
                 <xsl:message><xsl:text>Fant dokumentId: </xsl:text><xsl:value-of select="@dokument-id"/></xsl:message>
         <xsl:result-document
