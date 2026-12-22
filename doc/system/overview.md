@@ -7,7 +7,7 @@ This repository manages Badebakken borettslag's formal rule documents—bylaws (
 Instead of keeping separate copies of the bylaws for every general assembly (*generalforsamling*) amendment since 1987, all historical and current provisions live together in one XML tree:
 
 - **`<revisjoner>`** lists each official revision (`<revisjon>`), recording when it took effect (`gyldig-fra`), when it was adopted (`vedtaksdato`), which root document it applies to (`dokument-id`), the resolution text (`<vedtak>`), and a changelog (`<endringer>`).
-- **`<dokumenter>`** contains the structural hierarchy (`<dokument>` → `<kapittel>` → `<paragraf>` → `<ledd>` / `<ledd-p>` → `<p>` / `<pf>` / `<punktliste>`), where individual nodes carry sparse `gyldig-fra`, `gyldig-til`, and `erstatter` attributes at whichever level an addition, replacement, or deletion occurred.
+- **`<dokumenter>`** contains the structural hierarchy (`<dokument>` → `<kapittel>` → `<paragraf>` → `<ledd>` / `<ledd-p>` → `<p>` / `<pf>` / `<punktliste>`), where `<ledd-p>` is a shorthand for `<ledd><p>…</p></ledd>` on subsections with only one sentence/paragraph to avoid writing verbose nested XML. Individual nodes carry sparse `gyldig-fra`, `gyldig-til`, and `erstatter` attributes at whichever level an addition, replacement, or deletion occurred.
 
 From a single temporal master file, a multi-stage processing pipeline produces:
 
@@ -51,7 +51,7 @@ Materializing a pre-filtered XML snapshot for each `<revisjon>` date solves two 
 
 ### 3.2 Sentence ID & Hash Enrichment — [`process-rules.ps1`](../../src/static/process-rules.ps1)
 
-Computes a 64-character lowercase hex SHA-256 `hash` and generates (or preserves) a 12-character lowercase hex permanent ID (`pid`) on every `<p>` (*punktum*) element. See [`process-rules.md`](process-rules.md) for full details.
+Computes a 64-character lowercase hex SHA-256 `hash` and generates (or preserves) a 12-character lowercase hex permanent ID (`pid`) on every `<p>` (*punktum*) and `<ledd-p>` (single-sentence subsection) element. See [`process-rules.md`](process-rules.md) for full details.
 
 ### 3.3 Preprocess Stage 1: Date Inheritance — [`preprocess1.xslt`](../../src/static/preprocess1.xslt)
 

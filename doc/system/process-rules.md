@@ -2,7 +2,7 @@
 
 ## 1. Purpose & Overview
 
-[`process-rules.ps1`](../../src/static/process-rules.ps1) is a PowerShell 7+ script that reads a Norwegian housing company (*boligselskap* / *borettslag*) rule-set XML document, computes a SHA-256 content hash and generates (or preserves) a permanent ID (`pid`) for every `<p>` (*punktum* / sentence) element, and writes the updated XML document to an output file.
+[`process-rules.ps1`](../../src/static/process-rules.ps1) is a PowerShell 7.5+ script that reads a Norwegian housing company (*boligselskap* / *borettslag*) rule-set XML document, computes a SHA-256 content hash and generates (or preserves) a permanent ID (`pid`) for every `<p>` (*punktum* / sentence) and `<ledd-p>` (single-sentence subsection) element, and writes the updated XML document to an output file.
 
 It replaces the legacy C# `Processor` CLI in `src/processor/`.
 
@@ -19,7 +19,8 @@ It replaces the legacy C# `Processor` CLI in `src/processor/`.
 | `boligselskapsregler` | Housing company rules | Umbrella term (*boligselskap* covers *borettslag*, *boligaksjeselskap*, etc.); used in the XML namespace & [`boligselskapsregler.xsd`](../../src/static/boligselskapsregler.xsd) |
 | `kapittel` | Chapter | Top-level section inside `<dokument>` |
 | `paragraf` | Section / article (`§`) | **False friend:** Not an English prose paragraph |
-| `ledd` / `ledd-p` | Subsection / paragraph | Subdivision within a `<paragraf>`; `ledd-p` is a single-sentence subsection |
+| `ledd` | Subsection / paragraph | Subdivision within a `<paragraf>` containing one or more `<p>`, `<pf>`, or `<punktliste>` children |
+| `ledd-p` | Single-sentence subsection shorthand | Shorthand for `<ledd><p>…</p></ledd>` when a subsection has only one sentence/paragraph, avoiding extra nested XML |
 | `p` (`punktum`) | Single grammatical sentence | **False friend:** Not an HTML paragraph (`<p>`) or general contract clause; in Norwegian legal drafting (*lovteknikk*), *punktum* is a single sentence within a provision (`typ_punktum` in XSD) |
 | `pf` (`formatert punktum`) | Formatted sentence | Sentence with inline `<n>`, `<b>`, `<u>`, `<lov>` children |
 | `punktliste` / `punkt` / `punkt-f` | List / list item / formatted list item | Bullet/numbered lists inside provisions |
@@ -30,7 +31,7 @@ It replaces the legacy C# `Processor` CLI in `src/processor/`.
 
 Source: [`src/static/process-rules.ps1`](../../src/static/process-rules.ps1)
 
-- **PowerShell version:** Declares `#Requires -Version 7.0`, and calls `[System.Convert]::ToHexStringLower(...)` (introduced in .NET 9, which requires **PowerShell 7.5+** at runtime).
+- **PowerShell version:** Requires **PowerShell 7.5+** (`#Requires -Version 7.5`, using .NET 9 APIs such as `[System.Convert]::ToHexStringLower(...)` and `[System.Security.Cryptography.SHA256]::HashData(...)`).
 - **Strictness & error handling:** Runs with `Set-StrictMode -Version Latest` and `$ErrorActionPreference = 'Stop'`, and supports PowerShell common parameters via `[CmdletBinding()]` and comment-based `Get-Help`.
 
 ### Parameters
@@ -39,7 +40,7 @@ Source: [`src/static/process-rules.ps1`](../../src/static/process-rules.ps1)
 | --- | --- | --- | --- |
 | `-Infile` | `string` | `$PSScriptRoot/vedtekter.xml` | Path to the input rule-set XML file. Resolved relative to the caller's working directory if provided, or the script directory by default. |
 | `-Outfile` | `string` | `$PSScriptRoot/output/vedtekter-eksempel-proc.xml` | Path for the processed output XML file. Missing parent directories are created automatically. |
-| `-PreserveExistingPid` | `switch` | `$false` | Preserves any existing non-empty `pid` attribute on `<p>` elements instead of overwriting it with a newly generated random ID. `hash` is always recomputed. |
+| `-PreserveExistingPid` | `switch` | `$false` | Preserves any existing non-empty `pid` attribute on `<p>` and `<ledd-p>` elements instead of overwriting it with a newly generated random ID. `hash` is always recomputed. |
 | `-OmitXmlDeclaration` | `switch` | `$false` | Omits `<?xml version="1.0" encoding="utf-8"?>` and writes UTF-8 **without** a byte-order mark (BOM), matching the source XML files and XSLT stylesheets. |
 
 ---
@@ -67,21 +68,21 @@ Source: [`src/static/process-rules.ps1`](../../src/static/process-rules.ps1)
 1. **Namespace Resolution:**
    - Reads the root element's XML namespace (`$ns = $doc.Root.Name.Namespace`; for `vedtekter.xml` and `ordensregler.xml`, `urn:net.yxney.boligselskapsregler`). If the root has no namespace, `$ns` is `XNamespace.None`.
 2. **Element Query:**
-   - Iterates over `$doc.Root.Descendants($ns + 'p')` at any depth.
-   - **No temporal or version filtering:** Processes `<p>` across all `<dokument>` versions (e.g., historical `v1` and current `v2`) and expired elements (`gyldig-til="..."`).
-   - **Element-name specificity:** Only `<p>` elements are processed; other sentence/list elements (`<pf>`, `<ledd-p>`, `<paragraf-p>`, `<punkt>`, `<punkt-f>`) are untouched, even though `<ledd-p>` and `<punkt>` share `r:typ_punktum` in [`boligselskapsregler.xsd`](../../src/static/boligselskapsregler.xsd).
-3. **Per-`<p>` Mutation (in-place on `$doc`):**
-   - **Whitespace normalization:** Extracts `$p.Value` and replaces every run of one or more **Unicode** whitespace characters (`\s+` in .NET default Unicode mode, matching `[\f\n\r\t\v\x85\p{Z}]` including NBSP `\u00A0`) with a single ASCII space (`' '`).
-     - Leading and trailing whitespace inside `<p>` is **not** trimmed—if present, it collapses to a single leading/trailing `' '`.
+   - Iterates over `$doc.Root.Descendants()` in document order, matching elements whose `XName` is `$ns + 'p'` or `$ns + 'ledd-p'`.
+   - **No temporal or version filtering:** Processes `<p>` and `<ledd-p>` across all `<dokument>` versions (e.g., historical `v1` and current `v2`) and expired elements (`gyldig-til="..."`).
+   - **Element-name specificity:** Only `<p>` and `<ledd-p>` elements are processed; other sentence/list elements (`<pf>`, `<paragraf-p>`, `<punkt>`, `<punkt-f>`) are untouched, even though `<punkt>` shares `r:typ_punktum` in [`boligselskapsregler.xsd`](../../src/static/boligselskapsregler.xsd).
+3. **Per-Element Mutation (in-place on `$doc`):**
+   - **Whitespace normalization:** Extracts `$element.Value` and replaces every run of one or more **Unicode** whitespace characters (`\s+` in .NET default Unicode mode, matching `[\f\n\r\t\v\x85\p{Z}]` including NBSP `\u00A0`) with a single ASCII space (`' '`).
+     - Leading and trailing whitespace inside the element is **not** trimmed—if present, it collapses to a single leading/trailing `' '`.
      - Empty `<p/>` hashes `""` (`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`), whereas `<p> </p>` hashes `" "` (`36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068`).
    - **Content hash (`hash` attribute):**
      1. Encodes the normalized text as UTF-8 bytes.
-     2. Computes the **SHA-256** digest (32 bytes).
+     2. Computes the **SHA-256** digest (32 bytes) via `[System.Security.Cryptography.SHA256]::HashData($textBytes)`.
      3. Formats the digest as **64-character lowercase hexadecimal** (`[System.Convert]::ToHexStringLower($hashBytes)`), matching the `hash` attribute in `ag_permanent_id` (`xs:hexBinary`, `<xs:length value="32" />`) in [`boligselskapsregler.xsd`](../../src/static/boligselskapsregler.xsd).
-     4. Sets (creates or overwrites) an unqualified `hash` attribute on `<p>`.
+     4. Sets (creates or overwrites) an unqualified `hash` attribute on the element.
    - **Permanent ID (`pid` attribute):**
-     1. Checks `$p.Attribute('pid')`. If `-PreserveExistingPid` is set and `pid` already has a non-empty value, leaves `pid` unchanged.
-     2. Otherwise fills 6 bytes via `[System.Security.Cryptography.RandomNumberGenerator]::Fill($randomBytes)`, formats them as **12-character lowercase hexadecimal** (matching `pid` in `ag_permanent_id`: `xs:hexBinary`, `<xs:length value="6" />`), and sets an unqualified `pid` attribute on `<p>`.
+     1. Checks `$element.Attribute('pid')`. If `-PreserveExistingPid` is set and `pid` already has a non-empty value, leaves `pid` unchanged.
+     2. Otherwise fills 6 bytes via `[System.Security.Cryptography.RandomNumberGenerator]::Fill($randomBytes)`, formats them as **12-character lowercase hexadecimal** (`[System.Convert]::ToHexStringLower($randomBytes)`, matching `pid` in `ag_permanent_id`: `xs:hexBinary`, `<xs:length value="6" />`), and sets an unqualified `pid` attribute on the element.
    - **Attribute ordering:** When added to an element that did not already have them, `hash` and `pid` are appended after existing attributes in `hash="..." pid="..."` order.
 
 ### 4.3 Output Writing
@@ -97,7 +98,4 @@ Source: [`src/static/process-rules.ps1`](../../src/static/process-rules.ps1)
 
 ## 5. Schema Alignment & Notes
 
-- **XSD alignment:** [`boligselskapsregler.xsd`](../../src/static/boligselskapsregler.xsd) defines both `pid` (`xs:hexBinary`, length `6` bytes) and `hash` (`xs:hexBinary`, length `32` bytes) in `ag_permanent_id`, which is included on `<p>` via `ag_id_optional`. The script does not perform XSD validation itself, but its 12-hex-char `pid` and 64-hex-char SHA-256 `hash` values conform to those schema types.
-- **Minor internal discrepancies in `process-rules.ps1`:**
-  1. The comment-based `.DESCRIPTION` block in `process-rules.ps1` still describes `hash` as a *"Base64-encoded SHA-1 digest"* (and stores the `SHA256` instance in a variable named `$sha1`), whereas the code actually computes lowercase hex **SHA-256**.
-  2. `#Requires -Version 7.0` allows PowerShell 7.0–7.4 to start the script, but `[System.Convert]::ToHexStringLower` requires .NET 9 (**PowerShell 7.5+**).
+- **XSD alignment:** [`boligselskapsregler.xsd`](../../src/static/boligselskapsregler.xsd) defines both `pid` (`xs:hexBinary`, length `6` bytes) and `hash` (`xs:hexBinary`, length `32` bytes) in `ag_permanent_id`, which is included on `<p>` and `<ledd-p>` (`typ_punktum` → `typ_setning` → `ag_id_optional`). The script does not perform XSD validation itself, but its 12-hex-char `pid` and 64-hex-char SHA-256 `hash` values conform to those schema types.

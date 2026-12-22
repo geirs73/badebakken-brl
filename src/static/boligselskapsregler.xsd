@@ -97,7 +97,11 @@
         <xs:choice minOccurs="0" maxOccurs="1">
           <xs:choice minOccurs="0" maxOccurs="unbounded">
             <xs:element name="ledd" type="r:typ_ledd" minOccurs="0" maxOccurs="unbounded" />
-            <xs:element name="ledd-p" minOccurs="0" maxOccurs="unbounded" type="r:typ_punktum" />
+            <xs:element name="ledd-p" minOccurs="0" maxOccurs="unbounded" type="r:typ_punktum">
+              <xs:annotation>
+                <xs:documentation>Snarvei for &lt;ledd&gt;&lt;p&gt;...&lt;/p&gt;&lt;/ledd&gt; for ledd med kun ett punktum/avsnitt, for å unngå unødvendig nøstet XML.</xs:documentation>
+              </xs:annotation>
+            </xs:element>
           </xs:choice>
         </xs:choice>
       </xs:choice>
@@ -105,10 +109,6 @@
     <xs:attributeGroup ref="r:ag_regel" />
     <xs:attributeGroup ref="r:ag_id" />
   </xs:complexType>
-
-  <!-- <xs:complexType name="typ_ledd-p"> <xs:sequence> <xs:simpleContent> <xs:restriction
-  base="xs:string"> <xs:attribute name="foobar" /> </xs:restriction> </xs:simpleContent>
-  </xs:sequence> </xs:complexType> -->
 
   <xs:complexType name="typ_ledd">
     <xs:choice minOccurs="0" maxOccurs="unbounded">
@@ -122,14 +122,11 @@
 
   <xs:complexType name="typ_punktum">
     <xs:annotation>
-      <xs:documentation>Punktum i lover er det samme som setninger i vanlig språkbruk. Forkortet til
-        &lt;p&gt;</xs:documentation>
+      <xs:documentation>Punktum i lover er det samme som setninger i vanlig språkbruk. Brukes for
+        &lt;p&gt;, &lt;ledd-p&gt; og &lt;punkt&gt;.</xs:documentation>
     </xs:annotation>
     <xs:simpleContent>
-      <xs:extension base="r:typ_setning">
-        <xs:attributeGroup ref="r:ag_id_optional" />
-        <xs:attributeGroup ref="r:ag_regel" />
-      </xs:extension>
+      <xs:extension base="r:typ_setning" />
     </xs:simpleContent>
   </xs:complexType>
 
@@ -181,7 +178,6 @@
     </xs:choice>
     <xs:attributeGroup ref="r:ag_regel" />
     <xs:attributeGroup ref="r:ag_id_optional" />
-    <xs:attribute name="sha1" type="xs:hexBinary" />
   </xs:complexType>
 
   <!-- Enumerasjoner ******************** -->
@@ -243,15 +239,15 @@
     <xs:attribute name="pid" use="optional">
       <xs:simpleType>
         <xs:restriction base="xs:hexBinary">
+          <!-- length in bytes, equals 12 digits in hexBinary -->
           <xs:length value="6" />
-          <!-- length in bytes, equals two digits in hexBinary of course -->
         </xs:restriction>
       </xs:simpleType>
     </xs:attribute>
     <xs:attribute name="hash" use="optional">
       <xs:simpleType>
         <xs:restriction base="xs:hexBinary">
-          <!-- length in bytes, equals 32 digits in hexBinary -->
+          <!-- length in bytes, equals 64 digits in hexBinary -->
           <xs:length value="32" />
         </xs:restriction>
       </xs:simpleType>
