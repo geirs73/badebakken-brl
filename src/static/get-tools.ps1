@@ -1,27 +1,19 @@
 function GetSaxon {
-    param (
-        [Parameter(Mandatory = $false)]
-        [string] $Version = '12.2'
-    )
-
-    [string] $SaxonDecimalVersion = $Version
-    [string] $SaxonLibFile = "saxon-he-$($SaxonDecimalVersion).jar"
+    [string] $SaxonUrl = 'https://github.com/Saxonica/Saxon-HE/releases/download/SaxonHE12-10/SaxonHE12-10J.zip'
+    [string] $SaxonLibFile = 'saxon-he-12.10.jar'
     [string] $SaxonLibDir = Join-Path '..' 'lib'
     [string] $SaxonLib = Join-Path $SaxonLibDir $SaxonLibFile
-    [string] $SaxonUrlVersion = $SaxonDecimalVersion.Replace('.', '-')
-    [int] $SaxonMajorVersion = $($SaxonUrlVersion -Split '-')[0]
-    [string] $SaxonName = "SaxonHE$($SaxonUrlVersion)J"
-    [string] $SaxonZip = "$($SaxonName).zip"
-    [string] $SaxonUrl = "https://github.com/Saxonica/Saxon-HE/raw/main/$($SaxonMajorVersion)/Java"
     [string] $tempDir = Join-Path '..' 'temp'
-    [string] $unzipArea = Join-Path $tempDir $SaxonName
-    [string] $dlPath = Join-Path $tempDir $SaxonZip
+    [string] $unzipArea = Join-Path $tempDir 'SaxonHE12-10J'
+    [string] $dlPath = Join-Path $tempDir 'SaxonHE12-10J.zip'
 
     if (Test-Path -Path $SaxonLib -PathType Leaf) {
         return $SaxonLib
     }
 
-    Remove-Item -Recurse -Force -Path $tempDir | Out-Null
+    if (Test-Path -Path $tempDir) {
+        Remove-Item -Recurse -Force -Path $tempDir | Out-Null
+    }
 
     if (!(Test-Path $unzipArea -PathType Container)) {
         New-Item -ItemType Directory $unzipArea | Out-Null
@@ -31,7 +23,7 @@ function GetSaxon {
         New-Item -ItemType Directory $SaxonLibDir | Out-Null
     }
 
-    Invoke-WebRequest -Uri "$SaxonUrl/$SaxonZip" -OutFile $dlPath | Out-Null
+    Invoke-WebRequest -Uri $SaxonUrl -OutFile $dlPath | Out-Null
     Expand-Archive -Path $dlPath -DestinationPath $unzipArea | Out-Null
     Copy-Item $(Join-Path $unzipArea $SaxonLibFile) $SaxonLib | Out-Null
     Copy-Item $(Join-Path $unzipArea 'lib') $SaxonLibDir -Recurse | Out-Null
@@ -39,6 +31,8 @@ function GetSaxon {
     return $SaxonLib
 }
 
-[string] $SaxonLib = GetSaxon -Version 12.2
+#& winget.exe install --id 'Microsoft.OpenJDK.25'
+
+[string] $SaxonLib = GetSaxon
 
 return $SaxonLib
