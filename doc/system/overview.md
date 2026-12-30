@@ -15,6 +15,12 @@ From a single temporal master file, a multi-stage processing pipeline produces:
 2. Standalone, point-in-time XML snapshots for each `<revisjon>` date.
 3. Formatted outputs (such as HTML) with accurate automatic legal numbering (`§`, subsections, and numbered lists) for any historical or current revision.
 
+### Rule-Set Types (`<regelsett type="...">`)
+
+- **`vedtekter`** — Bylaws, adopted by *generalforsamlingen* with a 2/3 majority vote.
+- **`husordensregler`** — House rules, set by *styret* (or *generalforsamlingen*).
+- **`retningslinjer`** — Guidelines that should be referenced in and are formally connected to `vedtekter`, and therefore also require a 2/3 majority vote at *generalforsamlingen*.
+
 ---
 
 ## 2. Intended Processing Pipeline

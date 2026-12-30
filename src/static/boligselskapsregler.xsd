@@ -40,6 +40,7 @@
         </xs:complexType>
       </xs:element>
     </xs:sequence>
+    <xs:attribute name="type" type="r:enm_regelsett_type" use="optional" />
   </xs:complexType>
 
   <xs:complexType name="typ_versjon">
@@ -73,6 +74,7 @@
     </xs:all>
     <xs:attribute name="nummer" type="xs:nonNegativeInteger" use="required" />
     <xs:attribute name="vedtaksdato" type="xs:date" use="optional" />
+    <xs:attribute name="vedtatt-av" type="r:enm_vedtaksmyndighet" use="optional" />
     <xs:attribute name="gyldig-fra" type="xs:date" use="required" />
   </xs:complexType>
 
@@ -147,7 +149,7 @@
             <xs:element name="ledd" type="r:typ_ledd" minOccurs="0" maxOccurs="unbounded" />
             <xs:element name="ledd-p" minOccurs="0" maxOccurs="unbounded" type="r:typ_punktum">
               <xs:annotation>
-                <xs:documentation>Snarvei for &lt;ledd&gt;&lt;p&gt;...&lt;/p&gt;&lt;/ledd&gt; for ledd med kun ett punktum/avsnitt, for å unngå unødvendig nøstet XML.</xs:documentation>
+                <xs:documentation>Snarvei for &lt;ledd&gt;&lt;p&gt;...&lt;/p&gt;&lt;/ledd&gt; for ledd med kun ett punktum, for å unngå unødvendig nøstet XML.</xs:documentation>
               </xs:annotation>
             </xs:element>
           </xs:choice>
@@ -180,8 +182,8 @@
 
   <xs:complexType name="typ_punktum_f">
     <xs:annotation>
-      <xs:documentation>Punktum i lover er det samme som setninger i vanlig språkbruk. Forkortet til
-        &lt;p&gt;</xs:documentation>
+      <xs:documentation>Formatert punktum (setning med innfelt formatering/lovreferanser). Brukes for
+        &lt;pf&gt; og &lt;punkt-f&gt;.</xs:documentation>
     </xs:annotation>
     <xs:complexContent>
       <xs:extension base="r:typ_formatert_setning" />
@@ -229,6 +231,33 @@
   </xs:complexType>
 
   <!-- Enumerasjoner ******************** -->
+
+  <xs:simpleType name="enm_regelsett_type">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="vedtekter">
+        <xs:annotation>
+          <xs:documentation>Borettslagets vedtekter (vedtas av generalforsamlingen med 2/3 flertall).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="husordensregler">
+        <xs:annotation>
+          <xs:documentation>Husordensregler (fastsettes av styret eller generalforsamlingen).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="retningslinjer">
+        <xs:annotation>
+          <xs:documentation>Retningslinjer som er referert i og formelt knyttet til vedtektene, og derfor krever 2/3 flertall på generalforsamlingen.</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="enm_vedtaksmyndighet">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="generalforsamling" />
+      <xs:enumeration value="styret" />
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:simpleType name="enm_handling">
     <xs:restriction base="xs:normalizedString">
@@ -333,10 +362,6 @@
       </xs:annotation>
     </xs:attribute>
   </xs:attributeGroup>
-
-  <xs:attributeGroup name="ag_" />
-
-  <xs:attributeGroup name="ag_dokument" />
 
   <xs:attributeGroup name="ag_regel">
     <xs:attributeGroup ref="r:ag_nummerert" />

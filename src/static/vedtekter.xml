@@ -1,4 +1,4 @@
-<regelsett xmlns="urn:net.yxney.boligselskapsregler" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<regelsett type="vedtekter" xmlns="urn:net.yxney.boligselskapsregler" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <!-- The schema is bound using catalog.xml -->
   <versjoner>
     <!-- OBS/OUT-OF-SYNC: Tidligere hadde <revisjon> gyldig-fra="1987-01-01" mens <dokument id="v1"> hadde gyldig-fra="1987-02-19" og gyldig-til="2004-12-31" (gap frem til v2 2005-08-15). Bekreft gyldig-fra og gyldig-til. -->

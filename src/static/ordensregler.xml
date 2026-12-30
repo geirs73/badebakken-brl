@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<regelsett xmlns="urn:net.yxney.boligselskapsregler">
+<regelsett type="husordensregler" xmlns="urn:net.yxney.boligselskapsregler">
   <versjoner>
     <!-- OBS/OUT-OF-SYNC: Tidligere hadde <dokument id="ordensregler-1987">
     gyldig-fra="1987-01-01" (fjernet fra <dokument>), mens <revisjon> har
