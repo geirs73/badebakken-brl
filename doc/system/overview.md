@@ -17,7 +17,7 @@ From a single temporal master file, a multi-stage processing pipeline produces:
 
 ### Rule-Set Types (`<regelsett type="...">`)
 
-- **`vedtekter`** — Bylaws, adopted by *generalforsamlingen* with a 2/3 majority vote.
+- **`vedtekter`** — Bylaws, adopted by *generalforsamlingen* with a 2/3 majority vote. See [`vedtekter.md`](../regler/vedtekter.md) for legal background and the 2005 transition.
 - **`husordensregler`** — House rules, set by *styret* (or *generalforsamlingen*).
 - **`retningslinjer`** — Guidelines that should be referenced in and are formally connected to `vedtekter`, and therefore also require a 2/3 majority vote at *generalforsamlingen*.
 
