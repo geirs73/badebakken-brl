@@ -24,7 +24,7 @@
           <xs:sequence>
             <xs:element name="dokument" minOccurs="1" maxOccurs="unbounded" type="r:typ_dokument">
               <xs:unique name="unique_dokument_pid">
-                <xs:selector xpath=". | .//r:kapittel | .//r:paragraf | .//r:paragraf-p | .//r:tittel | .//r:ledd | .//r:ledd-p | .//r:p | .//r:pf | .//r:punktliste | .//r:punkt | .//r:punkt-f" />
+                <xs:selector xpath=".|.//r:kapittel|.//r:paragraf|.//r:paragraf-p|.//r:tittel|.//r:ledd|.//r:ledd-p|.//r:p|.//r:pf|.//r:punktliste|.//r:punkt|.//r:punkt-f" />
                 <xs:field xpath="@pid" />
               </xs:unique>
               <xs:unique name="unique_verifikasjon_pid">
