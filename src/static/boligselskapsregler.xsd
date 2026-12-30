@@ -22,7 +22,20 @@
       <xs:element name="dokumenter" minOccurs="1">
         <xs:complexType>
           <xs:sequence>
-            <xs:element name="dokument" minOccurs="1" maxOccurs="unbounded" type="r:typ_dokument" />
+            <xs:element name="dokument" minOccurs="1" maxOccurs="unbounded" type="r:typ_dokument">
+              <xs:unique name="unique_dokument_pid">
+                <xs:selector xpath=". | .//r:kapittel | .//r:paragraf | .//r:paragraf-p | .//r:tittel | .//r:ledd | .//r:ledd-p | .//r:p | .//r:pf | .//r:punktliste | .//r:punkt | .//r:punkt-f" />
+                <xs:field xpath="@pid" />
+              </xs:unique>
+              <xs:unique name="unique_verifikasjon_pid">
+                <xs:selector xpath="r:verifikasjon/r:sjekksum" />
+                <xs:field xpath="@pid" />
+              </xs:unique>
+              <xs:keyref name="keyref_verifikasjon_pid" refer="r:unique_dokument_pid">
+                <xs:selector xpath="r:verifikasjon/r:sjekksum" />
+                <xs:field xpath="@pid" />
+              </xs:keyref>
+            </xs:element>
           </xs:sequence>
         </xs:complexType>
       </xs:element>
@@ -85,9 +98,22 @@
         <xs:element name="paragraf" type="r:typ_paragraf" minOccurs="0" maxOccurs="unbounded" />
         <xs:element name="paragraf-p" minOccurs="0" maxOccurs="unbounded" type="r:typ_setning" />
       </xs:choice>
+      <xs:element name="verifikasjon" type="r:typ_verifikasjon" minOccurs="0" maxOccurs="1" />
     </xs:sequence>
     <xs:attributeGroup ref="r:ag_nummerert_under" />
     <xs:attributeGroup ref="r:ag_id" />
+  </xs:complexType>
+
+  <xs:complexType name="typ_verifikasjon">
+    <xs:sequence>
+      <xs:element name="sjekksum" type="r:typ_sjekksum" minOccurs="0" maxOccurs="unbounded" />
+    </xs:sequence>
+    <xs:attribute name="algoritme" type="r:enm_hash_algoritme" use="optional" default="sha256" />
+  </xs:complexType>
+
+  <xs:complexType name="typ_sjekksum">
+    <xs:attribute name="pid" type="r:typ_pid" use="required" />
+    <xs:attribute name="hash" type="r:typ_hash" use="required" />
   </xs:complexType>
 
   <xs:complexType name="typ_tittel">
@@ -255,25 +281,30 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="enm_hash_algoritme">
+    <xs:restriction base="xs:token">
+      <xs:enumeration value="sha256" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="typ_pid">
+    <xs:restriction base="xs:hexBinary">
+      <!-- length in bytes, equals 12 digits in hexBinary -->
+      <xs:length value="6" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="typ_hash">
+    <xs:restriction base="xs:hexBinary">
+      <!-- length in bytes, equals 64 digits in hexBinary -->
+      <xs:length value="32" />
+    </xs:restriction>
+  </xs:simpleType>
+
   <!-- Attributter **************************************************** -->
 
   <xs:attributeGroup name="ag_permanent_id">
-    <xs:attribute name="pid" use="optional">
-      <xs:simpleType>
-        <xs:restriction base="xs:hexBinary">
-          <!-- length in bytes, equals 12 digits in hexBinary -->
-          <xs:length value="6" />
-        </xs:restriction>
-      </xs:simpleType>
-    </xs:attribute>
-    <xs:attribute name="hash" use="optional">
-      <xs:simpleType>
-        <xs:restriction base="xs:hexBinary">
-          <!-- length in bytes, equals 64 digits in hexBinary -->
-          <xs:length value="32" />
-        </xs:restriction>
-      </xs:simpleType>
-    </xs:attribute>
+    <xs:attribute name="pid" type="r:typ_pid" use="optional" />
   </xs:attributeGroup>
 
   <xs:attributeGroup name="ag_id">

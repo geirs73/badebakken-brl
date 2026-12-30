@@ -53,6 +53,9 @@
         <xsl:apply-templates select="*"/>
     </xsl:template>
 
+    <xsl:template match="r:verifikasjon" mode="dokument"/>
+    <xsl:template match="r:verifikasjon"/>
+
     <xsl:template match="r:tittel" mode="dokument">
         <h1 style="text-align: center">
             <xsl:apply-templates select="*" mode="dokument"/>

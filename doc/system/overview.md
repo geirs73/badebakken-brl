@@ -11,7 +11,7 @@ Instead of keeping separate copies of the bylaws for every general assembly (*ge
 
 From a single temporal master file, a multi-stage processing pipeline produces:
 
-1. Stable sentence identifiers (`pid`) and content hashes (`hash`) for change tracking.
+1. Stable permanent element identifiers (`pid`) and a per-document `<verifikasjon>` SHA-256 checksum manifest for change tracking and integrity verification.
 2. Standalone, point-in-time XML snapshots for each `<revisjon>` date.
 3. Formatted outputs (such as HTML) with accurate automatic legal numbering (`§`, subsections, and numbered lists) for any historical or current revision.
 
@@ -38,7 +38,7 @@ In XSLT, `<xsl:number>` counts nodes **in the input XML tree**. If expired (`gyl
 Materializing a pre-filtered XML snapshot for each `<revisjon>` date solves two problems at once:
 
 1. **Accurate numbering:** Presentation stylesheets (`html/vedtekter.xslt`, future PDF/Markdown stylesheets) stay completely date-unaware and `<xsl:number>` works out of the box.
-2. **Diffable snapshots:** Each revision's effective rule set exists as a clean standalone XML file (`vedtekter-YYYY-MM-DD.xml`) whose `<p pid="..." hash="...">` elements can be compared directly across revisions.
+2. **Diffable snapshots:** Each revision's effective rule set exists as a clean standalone XML file (`vedtekter-YYYY-MM-DD.xml`) whose elements carry stable `pid` attributes.
 
 ---
 
@@ -49,9 +49,9 @@ Materializing a pre-filtered XML snapshot for each `<revisjon>` date solves two 
 - [`get-tools.ps1`](../../src/static/get-tools.ps1) downloads Saxon-HE 12.10 (`saxon-he-12.10.jar` and its companion `lib/` JARs) into `src/lib/` using `src/temp/` as an extraction directory.
 - [`transform.ps1`](../../src/static/transform.ps1) ensures Saxon-HE is present via `get-tools.ps1` and invokes `java -jar <saxon> -s:<Infile> -xsl:<Template> [-o:<Outfile>] [<ParameterString>]`.
 
-### 3.2 Sentence ID & Hash Enrichment — [`process-rules.ps1`](../../src/static/process-rules.ps1)
+### 3.2 Permanent IDs & Verification Checksums — [`process-rules.ps1`](../../src/static/process-rules.ps1)
 
-Computes a 64-character lowercase hex SHA-256 `hash` and generates (or preserves) a 12-character lowercase hex permanent ID (`pid`) on every `<p>` (*punktum*), `<pf>` (formatted sentence), `<ledd-p>` (single-sentence subsection shorthand), `<punkt>` (list item), and non-document `<tittel>` (`<kapittel>`/`<paragraf>`) element. See [`process-rules.md`](process-rules.md) for full details.
+Preserves (or generates) 12-character lowercase hex permanent IDs (`pid`) on `<p>`, `<pf>`, `<ledd-p>`, `<punkt>`, `<punkt-f>`, and non-document `<tittel>` elements, and writes a sorted `<verifikasjon algoritme="sha256">` block of `<sjekksum pid="..." hash="..." />` SHA-256 entries at the end of each `<dokument>` (with a read-only `-Verify` mode). See [`process-rules.md`](process-rules.md) for full details.
 
 ### 3.3 Preprocess Stage 1: Date Inheritance — [`preprocess1.xslt`](../../src/static/preprocess1.xslt)
 
