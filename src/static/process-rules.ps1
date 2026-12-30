@@ -2,14 +2,14 @@
 
 <#
 .SYNOPSIS
-    Computes SHA-256 content hashes and permanent IDs (pid) for <p>, <ledd-p>, <punkt>, and non-document <tittel> elements in a rule-set XML document.
+    Computes SHA-256 content hashes and permanent IDs (pid) for <p>, <pf>, <ledd-p>, <punkt>, and non-document <tittel> elements in a rule-set XML document.
 
 .DESCRIPTION
     Reads a Norwegian housing company rule-set XML document (such as vedtekter.xml or ordensregler.xml),
-    iterates over all <p> (punktum / sentence), <ledd-p> (single-sentence subsection shorthand), <punkt>
-    (list item), and <tittel> (heading/title for <kapittel> and <paragraf>, excluding document-level
-    <dokument>/<tittel>) elements in the root element's XML namespace, and sets two attributes on each
-    matching element:
+    iterates over all <p> (punktum / sentence), <pf> (formatted sentence), <ledd-p> (single-sentence
+    subsection shorthand), <punkt> (list item), and <tittel> (heading/title for <kapittel> and <paragraf>,
+    excluding document-level <dokument>/<tittel>) elements in the root element's XML namespace, and sets
+    two attributes on each matching element:
 
       - hash: 64-character lowercase hexadecimal SHA-256 digest of the element's UTF-8 text content after
               collapsing runs of Unicode whitespace (\s+) to a single ASCII space (' ').
@@ -27,7 +27,7 @@
     Defaults to 'output/vedtekter-eksempel-proc.xml' relative to this script's directory.
 
 .PARAMETER PreserveExistingPid
-    When specified, keeps any existing non-empty 'pid' attribute on <p>, <ledd-p>, <punkt>, and non-document <tittel> elements instead of
+    When specified, keeps any existing non-empty 'pid' attribute on <p>, <pf>, <ledd-p>, <punkt>, and non-document <tittel> elements instead of
     generating and overwriting it with a new random value. The 'hash' attribute is always recomputed.
 
 .PARAMETER OmitXmlDeclaration
@@ -93,6 +93,7 @@ $tittelName = $ns + 'tittel'
 $dokumentName = $ns + 'dokument'
 $targetNames = [System.Collections.Generic.HashSet[System.Xml.Linq.XName]]::new([System.Xml.Linq.XName[]]@(
     ($ns + 'p'),
+    ($ns + 'pf'),
     ($ns + 'ledd-p'),
     ($ns + 'punkt'),
     $tittelName
