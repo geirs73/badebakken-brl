@@ -13,8 +13,8 @@
       - <pf>      (formatert punktum / formatted sentence)
       - <ledd-p>  (single-sentence subsection shorthand)
       - <punkt>   (plain-text list item)
-      - <punkt-f> (formatted list item)
-      - <tittel>  (headings for <kapittel> and <paragraf>; document-level <dokument>/<tittel> is excluded)
+      - <punkt-f>    (formatted list item)
+      - <overskrift> (headings for <kapittel> and <paragraf>; document-level <tittel> is excluded)
 
     For each target element, the script computes the 64-character lowercase hexadecimal SHA-256 digest of its
     UTF-8 text content after collapsing runs of Unicode whitespace (\s+) to a single ASCII space (' ').
@@ -25,7 +25,7 @@
       - Removes any legacy inline 'hash' attributes from target elements.
       - Throws an error if duplicate 'pid' attributes exist within a <dokument>.
       - Writes a single <verifikasjon algoritme="sha256"> element at the end of each <dokument>, containing
-        <sjekksum pid="..." hash="..." /> entries sorted alphabetically by 'pid'.
+        <sjekksum pid-ref="..." hash="..." /> entries sorted alphabetically by 'pid-ref'.
 
     In -Verify mode:
       - Performs a read-only check without writing -Outfile.
@@ -123,7 +123,6 @@ if ($null -eq $doc -or $null -eq $doc.Root) {
 
 $ns = $doc.Root.Name.Namespace
 $dokumentName = $ns + 'dokument'
-$tittelName = $ns + 'tittel'
 $verifikasjonName = $ns + 'verifikasjon'
 $sjekksumName = $ns + 'sjekksum'
 
@@ -133,7 +132,7 @@ $targetNames = [System.Collections.Generic.HashSet[System.Xml.Linq.XName]]::new(
     ($ns + 'ledd-p'),
     ($ns + 'punkt'),
     ($ns + 'punkt-f'),
-    $tittelName
+    ($ns + 'overskrift')
 ))
 
 function Test-IsTargetElement {
@@ -142,13 +141,7 @@ function Test-IsTargetElement {
         [System.Xml.Linq.XElement] $Element
     )
 
-    if (-not $targetNames.Contains($Element.Name)) {
-        return $false
-    }
-    if ($Element.Name -eq $tittelName -and $null -ne $Element.Parent -and $Element.Parent.Name -eq $dokumentName) {
-        return $false
-    }
-    return $true
+    return $targetNames.Contains($Element.Name)
 }
 
 function Get-ElementSha256Hex {
@@ -274,18 +267,18 @@ if ($Verify) {
 
         $expectedHashes = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::OrdinalIgnoreCase)
         foreach ($sjekksum in $verifikasjon.Elements($sjekksumName)) {
-            $sPid = $sjekksum.Attribute('pid')
+            $sPid = $sjekksum.Attribute('pid-ref')
             $sHash = $sjekksum.Attribute('hash')
             if ($null -eq $sPid -or [string]::IsNullOrEmpty($sPid.Value)) {
-                $issues.Add("[$docLabel] <sjekksum> entry is missing 'pid' attribute.")
+                $issues.Add("[$docLabel] <sjekksum> entry is missing 'pid-ref' attribute.")
                 continue
             }
             if ($null -eq $sHash -or [string]::IsNullOrEmpty($sHash.Value)) {
-                $issues.Add("[$docLabel] <sjekksum pid='$($sPid.Value)'> is missing 'hash' attribute.")
+                $issues.Add("[$docLabel] <sjekksum pid-ref='$($sPid.Value)'> is missing 'hash' attribute.")
                 continue
             }
             if (-not $expectedHashes.TryAdd($sPid.Value, $sHash.Value.ToLowerInvariant())) {
-                $issues.Add("[$docLabel] Duplicate <sjekksum pid='$($sPid.Value)'> in <verifikasjon>.")
+                $issues.Add("[$docLabel] Duplicate <sjekksum pid-ref='$($sPid.Value)'> in <verifikasjon>.")
             }
         }
 
@@ -324,7 +317,7 @@ if ($Verify) {
         # 5. Check orphaned <sjekksum> entries
         foreach ($entry in $expectedHashes.GetEnumerator()) {
             if (-not $matchedPids.Contains($entry.Key)) {
-                $issues.Add("[$docLabel] Orphaned <sjekksum pid='$($entry.Key)'> in <verifikasjon>: no matching target element.")
+                $issues.Add("[$docLabel] Orphaned <sjekksum pid-ref='$($entry.Key)'> in <verifikasjon>: no matching target element.")
             }
         }
     }
@@ -426,7 +419,7 @@ foreach ($dokument in $dokumenter) {
         $verifikasjonElement.Add(
             [System.Xml.Linq.XElement]::new(
                 $sjekksumName,
-                [System.Xml.Linq.XAttribute]::new('pid', $pidKey),
+                [System.Xml.Linq.XAttribute]::new('pid-ref', $pidKey),
                 [System.Xml.Linq.XAttribute]::new('hash', $checksums[$pidKey])
             )
         )

@@ -4,121 +4,321 @@
   targetNamespace="urn:net.yxney.boligselskapsregler" elementFormDefault="qualified"
   xml:lang="no-NB" vc:minVersion="1.1">
 
+  <xs:annotation>
+    <xs:documentation>Skjema for regelsett over tid i norske boligselskaper (vedtekter,
+      husordensregler og retningslinjer). Historiske og gjeldende bestemmelser lagres i samme
+      dokument med versjons- og revisjonshistorikk.</xs:documentation>
+  </xs:annotation>
+
   <!-- Dokument-rot ******************************************** -->
 
-  <xs:element name="regelsett" type="r:typ_regelsett" />
+  <xs:element name="regelsett" type="r:typ_regelsett">
+    <xs:annotation>
+      <xs:documentation>Rotelement for et komplett regelsett med versjons-/revisjonshistorikk og ett
+        eller flere dokumenter.</xs:documentation>
+    </xs:annotation>
+  </xs:element>
 
-  <!-- Typer ****************************************************-->
+  <!-- Typer **************************************************** -->
 
   <xs:complexType name="typ_regelsett">
+    <xs:annotation>
+      <xs:documentation>Overordnet struktur for et regelsett, med valgfri versjonshistorikk og minst
+        ett dokument.</xs:documentation>
+    </xs:annotation>
     <xs:sequence>
       <xs:element name="versjoner" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Samling av hovedversjoner av regelsettet og deres revisjonshistorikk.</xs:documentation>
+        </xs:annotation>
         <xs:complexType>
           <xs:sequence>
-            <xs:element name="versjon" type="r:typ_versjon" minOccurs="1" maxOccurs="unbounded" />
+            <xs:element name="versjon" type="r:typ_versjon" minOccurs="1" maxOccurs="unbounded">
+              <xs:annotation>
+                <xs:documentation>En hovedversjon av regelsettet (helt nytt grunnlagsdokument), for
+                  eksempel v1 eller v2. F.eks. vil de fleste borettslag ha helt ny versjon etter at
+                  den nye loven om burettslag kom i 2005.</xs:documentation>
+              </xs:annotation>
+            </xs:element>
           </xs:sequence>
         </xs:complexType>
       </xs:element>
       <xs:element name="dokumenter" minOccurs="1">
+        <xs:annotation>
+          <xs:documentation>Samling av selve regeldokumentene som versjonene peker til.</xs:documentation>
+        </xs:annotation>
         <xs:complexType>
           <xs:sequence>
             <xs:element name="dokument" minOccurs="1" maxOccurs="unbounded" type="r:typ_dokument">
+              <xs:annotation>
+                <xs:documentation>Ett selvstendig regeldokument (f.eks. v1 eller v2) med regler og
+                  valgfri sjekksumverifikasjon.</xs:documentation>
+              </xs:annotation>
               <xs:unique name="unique_dokument_pid">
-                <xs:selector xpath=".|.//r:kapittel|.//r:paragraf|.//r:paragraf-p|.//r:tittel|.//r:ledd|.//r:ledd-p|.//r:p|.//r:pf|.//r:punktliste|.//r:punkt|.//r:punkt-f" />
+                <xs:annotation>
+                  <xs:documentation>Sikrer at hver @pid på &lt;dokument&gt; og dets regelelementer
+                    (utenfor &lt;verifikasjon&gt;) er unik innenfor dokumentet. Tillater ubehandlede
+                    kildefiler uten @pid.</xs:documentation>
+                </xs:annotation>
+                <xs:selector
+                  xpath=".|.//r:kapittel|.//r:paragraf|.//r:paragraf-p|.//r:overskrift|.//r:ledd|.//r:ledd-p|.//r:p|.//r:pf|.//r:punktliste|.//r:punkt|.//r:punkt-f" />
                 <xs:field xpath="@pid" />
               </xs:unique>
               <xs:unique name="unique_verifikasjon_pid">
+                <xs:annotation>
+                  <xs:documentation>Sikrer at hver @pid-ref bare forekommer én gang i
+                    &lt;verifikasjon&gt;/&lt;sjekksum&gt; innenfor dokumentet.</xs:documentation>
+                </xs:annotation>
                 <xs:selector xpath="r:verifikasjon/r:sjekksum" />
-                <xs:field xpath="@pid" />
+                <xs:field xpath="@pid-ref" />
               </xs:unique>
               <xs:keyref name="keyref_verifikasjon_pid" refer="r:unique_dokument_pid">
+                <xs:annotation>
+                  <xs:documentation>Sikrer at hver &lt;sjekksum pid-ref="..."&gt; i &lt;verifikasjon&gt;
+                    refererer til en eksisterende @pid i samme &lt;dokument&gt;.</xs:documentation>
+                </xs:annotation>
                 <xs:selector xpath="r:verifikasjon/r:sjekksum" />
-                <xs:field xpath="@pid" />
+                <xs:field xpath="@pid-ref" />
               </xs:keyref>
             </xs:element>
           </xs:sequence>
         </xs:complexType>
       </xs:element>
     </xs:sequence>
-    <xs:attribute name="type" type="r:enm_regelsett_type" use="optional" />
+    <xs:attribute name="type" type="r:enm_regelsett_type" use="optional">
+      <xs:annotation>
+        <xs:documentation>Type regelsett: vedtekter, husordensregler eller retningslinjer.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="typ_versjon">
+    <xs:annotation>
+      <xs:documentation>Hovedversjon av et regelsett (helt ny utgave av dokumentet), med tilhørende
+        revisjoner.</xs:documentation>
+    </xs:annotation>
     <xs:sequence>
-      <xs:element name="beskrivelse" type="xs:normalizedString" minOccurs="0" />
+      <xs:element name="beskrivelse" type="xs:normalizedString" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Valgfri oppsummering eller kontekst for denne hovedversjonen.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="revisjoner" minOccurs="1">
+        <xs:annotation>
+          <xs:documentation>Nummererte revisjoner som tilhører denne hovedversjonen. Revisjon 0 er
+            grunnlagsvedtaket.</xs:documentation>
+        </xs:annotation>
         <xs:complexType>
           <xs:sequence>
-            <xs:element name="revisjon" type="r:typ_revisjon" minOccurs="1" maxOccurs="unbounded" />
+            <xs:element name="revisjon" type="r:typ_revisjon" minOccurs="1" maxOccurs="unbounded">
+              <xs:annotation>
+                <xs:documentation>En enkelt revisjon (grunnlagsvedtak med nummer 0, eller
+                  etterfølgende endring 1, 2, ...).</xs:documentation>
+              </xs:annotation>
+            </xs:element>
           </xs:sequence>
         </xs:complexType>
       </xs:element>
     </xs:sequence>
-    <xs:attribute name="nummer" type="xs:positiveInteger" use="required" />
-    <xs:attribute name="dokument-id" type="xs:IDREF" use="required" />
-    <xs:attribute name="erstatter" type="xs:IDREFS" use="optional" />
-    <xs:attribute name="gyldig-til" type="xs:date" use="optional" default="9999-01-01" />
+    <xs:attribute name="nummer" type="xs:positiveInteger" use="required">
+      <xs:annotation>
+        <xs:documentation>Fortløpende versjonsnummer (1, 2, ...).</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="dokument-ref" type="xs:IDREF" use="required">
+      <xs:annotation>
+        <xs:documentation>Referanse (IDREF) til &lt;dokument id="..."&gt; som denne versjonen
+          gjelder for.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="erstatter" type="xs:IDREFS" use="optional">
+      <xs:annotation>
+        <xs:documentation>Valgfri referanse (IDREFS) til tidligere &lt;dokument id="..."&gt; som
+          erstattes av denne versjonen.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="gyldig-til" type="xs:date" use="optional" default="9999-01-01">
+      <xs:annotation>
+        <xs:documentation>Valgfri inklusiv sluttdato for versjonen: gyldig til og med denne datoen
+          – [gyldig-fra, gyldig-til]. Standard er 9999-01-01 (gjeldende).</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="typ_revisjon">
+    <xs:annotation>
+      <xs:documentation>Et tidspunktbestemt vedtak eller endring innenfor en hovedversjon. Revisjon
+        0 representerer grunnlagsvedtaket for versjonen.</xs:documentation>
+    </xs:annotation>
     <xs:all>
-      <xs:element name="vedtak" type="xs:normalizedString" />
-      <xs:element name="beskrivelse" type="xs:normalizedString" minOccurs="0" />
+      <xs:element name="vedtak" type="xs:normalizedString">
+        <xs:annotation>
+          <xs:documentation>Formell vedtakstekst eller historikklinje fra generalforsamling eller
+            styre.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="beskrivelse" type="xs:normalizedString" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Valgfri forklaring eller bakgrunn for revisjonen.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:element name="endringer" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Valgfri endringslogg som peker til bestemmelser som ble lagt til eller
+            opphevet i denne revisjonen.</xs:documentation>
+        </xs:annotation>
         <xs:complexType>
           <xs:sequence>
-            <xs:element name="endring" type="r:typ_endring" maxOccurs="unbounded" />
+            <xs:element name="endring" type="r:typ_endring" maxOccurs="unbounded">
+              <xs:annotation>
+                <xs:documentation>En enkelt endringsoppføring knyttet til et regelelement via IDREF.</xs:documentation>
+              </xs:annotation>
+            </xs:element>
           </xs:sequence>
         </xs:complexType>
       </xs:element>
     </xs:all>
-    <xs:attribute name="nummer" type="xs:nonNegativeInteger" use="required" />
-    <xs:attribute name="vedtaksdato" type="xs:date" use="optional" />
-    <xs:attribute name="vedtatt-av" type="r:enm_vedtaksmyndighet" use="optional" />
-    <xs:attribute name="gyldig-fra" type="xs:date" use="required" />
+    <xs:attribute name="nummer" type="xs:nonNegativeInteger" use="required">
+      <xs:annotation>
+        <xs:documentation>Revisjonsnummer innenfor versjonen. 0 er opprinnelig grunnlagsvedtak; 1,
+          2, ... er senere endringer.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="vedtaksdato" type="xs:date" use="optional">
+      <xs:annotation>
+        <xs:documentation>Valgfri dato da vedtaket ble fattet av generalforsamling eller styre.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="vedtatt-av" type="r:enm_vedtaksmyndighet" use="optional">
+      <xs:annotation>
+        <xs:documentation>Valgfri angivelse av hvilket organ som fattet vedtaket (generalforsamling
+          eller styret).</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="gyldig-fra" type="xs:date" use="required">
+      <xs:annotation>
+        <xs:documentation>Ikrafttredelsesdato (inklusiv) for revisjonen.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="typ_endring">
-    <xs:attribute name="handling" type="r:enm_handling" use="required" />
-    <xs:attribute name="referanse" type="xs:IDREF" use="required" />
+    <xs:annotation>
+      <xs:documentation>Representerer én endring (tillegg eller sletting) i en revisjons
+        endringslogg.</xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="handling" type="r:enm_handling" use="required">
+      <xs:annotation>
+        <xs:documentation>Type endring: sletting eller tillegg.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="regel-ref" type="xs:IDREF" use="required">
+      <xs:annotation>
+        <xs:documentation>Referanse (IDREF) til @id på regelelementet som ble berørt av endringen.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="typ_dokument">
+    <xs:annotation>
+      <xs:documentation>Selve regelteksten for én versjon, organisert i kapitler eller direkte i
+        paragrafer, med valgfri sjekksumverifikasjon på slutten.</xs:documentation>
+    </xs:annotation>
     <xs:sequence>
       <xs:element name="tittel" minOccurs="0" maxOccurs="1">
+        <xs:annotation>
+          <xs:documentation>Valgfri dokumenttittel (blandet innhold med valgfrie
+            &lt;linje&gt;-elementer). Dokumenttittelen bruker ikke pid eller hash.</xs:documentation>
+        </xs:annotation>
         <xs:complexType mixed="true">
           <xs:sequence>
-            <xs:element name="linje" type="xs:normalizedString" minOccurs="0" maxOccurs="unbounded" />
+            <xs:element name="linje" type="xs:normalizedString" minOccurs="0" maxOccurs="unbounded">
+              <xs:annotation>
+                <xs:documentation>En enkelt visningslinje i dokumenttittelen.</xs:documentation>
+              </xs:annotation>
+            </xs:element>
           </xs:sequence>
         </xs:complexType>
       </xs:element>
       <xs:element name="introduksjon" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Tom plassholder reservert for fremtidig innledningstekst/fortale før
+            kapitler eller paragrafer.</xs:documentation>
+        </xs:annotation>
         <xs:complexType />
       </xs:element>
       <xs:choice>
-        <xs:element name="kapittel" type="r:typ_kapittel" maxOccurs="unbounded" />
-        <xs:element name="paragraf" type="r:typ_paragraf" minOccurs="0" maxOccurs="unbounded" />
-        <xs:element name="paragraf-p" minOccurs="0" maxOccurs="unbounded" type="r:typ_setning" />
+        <xs:element name="kapittel" type="r:typ_kapittel" maxOccurs="unbounded">
+          <xs:annotation>
+            <xs:documentation>Kapittel som samler relaterte paragrafer.</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:element name="paragraf" type="r:typ_paragraf" minOccurs="0" maxOccurs="unbounded">
+          <xs:annotation>
+            <xs:documentation>Paragraf (§) direkte under &lt;dokument&gt; når kapitler ikke brukes
+              (f.eks. i ordensregler.xml).</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+        <xs:element name="paragraf-p" minOccurs="0" maxOccurs="unbounded" type="r:typ_setning">
+          <xs:annotation>
+            <xs:documentation>Snarvei for &lt;paragraf&gt;&lt;p&gt;...&lt;/p&gt;&lt;/paragraf&gt;
+              for paragrafer uten overskrift som består av kun ett punktum.</xs:documentation>
+          </xs:annotation>
+        </xs:element>
       </xs:choice>
-      <xs:element name="verifikasjon" type="r:typ_verifikasjon" minOccurs="0" maxOccurs="1" />
+      <xs:element name="verifikasjon" type="r:typ_verifikasjon" minOccurs="0" maxOccurs="1">
+        <xs:annotation>
+          <xs:documentation>Valgfritt manifest med SHA-256-sjekksummer for dokumentets permanente
+            elementer, generert og verifisert av process-rules.ps1.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
     </xs:sequence>
     <xs:attributeGroup ref="r:ag_nummerert_under" />
     <xs:attributeGroup ref="r:ag_id" />
   </xs:complexType>
 
   <xs:complexType name="typ_verifikasjon">
+    <xs:annotation>
+      <xs:documentation>Verifikasjonsblokk som samler sjekksummer per dokument i stedet for inline
+        hash-attributter på hver bestemmelse.</xs:documentation>
+    </xs:annotation>
     <xs:sequence>
-      <xs:element name="sjekksum" type="r:typ_sjekksum" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="sjekksum" type="r:typ_sjekksum" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>En sjekksumoppføring som binder en permanent @pid-ref til en innholdshash.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
     </xs:sequence>
-    <xs:attribute name="algoritme" type="r:enm_hash_algoritme" use="optional" default="sha256" />
+    <xs:attribute name="algoritme" type="r:enm_hash_algoritme" use="optional" default="sha256">
+      <xs:annotation>
+        <xs:documentation>Hash-algoritmen som er brukt for sjekksummene. Standard er sha256.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="typ_sjekksum">
-    <xs:attribute name="pid" type="r:typ_pid" use="required" />
-    <xs:attribute name="hash" type="r:typ_hash" use="required" />
+    <xs:annotation>
+      <xs:documentation>Enkelt sjekksumpar (pid-ref og hash) for ett regelelement i dokumentet.</xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="pid-ref" type="r:typ_pid" use="required">
+      <xs:annotation>
+        <xs:documentation>Referanse til permanent ID (12 heksadesimale tegn) på et element med samme
+          @pid i samme &lt;dokument&gt;.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="hash" type="r:typ_hash" use="required">
+      <xs:annotation>
+        <xs:documentation>SHA-256-digest (64 heksadesimale tegn / 32 byte) av elementets UTF-8-tekst
+          etter at whitespace-sekvenser er normalisert til enkelt mellomrom.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
-  <xs:complexType name="typ_tittel">
+  <xs:complexType name="typ_overskrift">
+    <xs:annotation>
+      <xs:documentation>Overskrift for kapittel eller paragraf, med valgfri permanent @pid (i
+        motsetning til dokumenttittel).</xs:documentation>
+    </xs:annotation>
     <xs:simpleContent>
       <xs:extension base="xs:token">
         <xs:attributeGroup ref="r:ag_permanent_id" />
@@ -127,29 +327,69 @@
   </xs:complexType>
 
   <xs:complexType name="typ_kapittel">
+    <xs:annotation>
+      <xs:documentation>Kapittel som grupperer én eller flere paragrafer under en felles overskrift.</xs:documentation>
+    </xs:annotation>
     <xs:sequence>
-      <xs:element name="tittel" type="r:typ_tittel" minOccurs="1" />
-      <xs:element name="paragraf" type="r:typ_paragraf" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="overskrift" type="r:typ_overskrift" minOccurs="1">
+        <xs:annotation>
+          <xs:documentation>Påkrevd kapitteloverskrift (kan ha @pid og sjekksum i
+            &lt;verifikasjon&gt;).</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="paragraf" type="r:typ_paragraf" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>Paragraf (§) som inngår i kapittelet.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
     </xs:sequence>
     <xs:attributeGroup ref="r:ag_regel" />
     <xs:attributeGroup ref="r:ag_id" />
   </xs:complexType>
 
   <xs:complexType name="typ_paragraf">
+    <xs:annotation>
+      <xs:documentation>Paragraf (§) – hovedenheten i norske lover og vedtekter. Inneholder enten
+        punktum/punktliste direkte, eller ett/flere &lt;ledd&gt;/&lt;ledd-p&gt;.</xs:documentation>
+    </xs:annotation>
     <xs:sequence>
-      <xs:element name="tittel" type="r:typ_tittel" minOccurs="0" />
+      <xs:element name="overskrift" type="r:typ_overskrift" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Valgfri paragrafoverskrift (kan ha @pid og sjekksum i
+            &lt;verifikasjon&gt;).</xs:documentation>
+        </xs:annotation>
+      </xs:element>
       <xs:choice minOccurs="0" maxOccurs="1">
         <xs:sequence minOccurs="0" maxOccurs="unbounded">
-          <xs:element name="p" type="r:typ_punktum" minOccurs="0" maxOccurs="unbounded" />
-          <xs:element name="pf" type="r:typ_punktum_f" minOccurs="0" maxOccurs="unbounded" />
-          <xs:element name="punktliste" type="r:typ_punktliste" minOccurs="0" maxOccurs="1" />
+          <xs:element name="p" type="r:typ_punktum" minOccurs="0" maxOccurs="unbounded">
+            <xs:annotation>
+              <xs:documentation>Punktum (enkeltsetning i ren tekst) direkte under paragrafen når den
+                ikke er delt i flere ledd.</xs:documentation>
+            </xs:annotation>
+          </xs:element>
+          <xs:element name="pf" type="r:typ_punktum_f" minOccurs="0" maxOccurs="unbounded">
+            <xs:annotation>
+              <xs:documentation>Formatert punktum (setning med innfelt formatering/lovreferanser)
+                direkte under paragrafen.</xs:documentation>
+            </xs:annotation>
+          </xs:element>
+          <xs:element name="punktliste" type="r:typ_punktliste" minOccurs="0" maxOccurs="1">
+            <xs:annotation>
+              <xs:documentation>Punktliste/oppregning direkte under paragrafen.</xs:documentation>
+            </xs:annotation>
+          </xs:element>
         </xs:sequence>
         <xs:choice minOccurs="0" maxOccurs="1">
           <xs:choice minOccurs="0" maxOccurs="unbounded">
-            <xs:element name="ledd" type="r:typ_ledd" minOccurs="0" maxOccurs="unbounded" />
+            <xs:element name="ledd" type="r:typ_ledd" minOccurs="0" maxOccurs="unbounded">
+              <xs:annotation>
+                <xs:documentation>Ledd (avsnitt) i paragrafen.</xs:documentation>
+              </xs:annotation>
+            </xs:element>
             <xs:element name="ledd-p" minOccurs="0" maxOccurs="unbounded" type="r:typ_punktum">
               <xs:annotation>
-                <xs:documentation>Snarvei for &lt;ledd&gt;&lt;p&gt;...&lt;/p&gt;&lt;/ledd&gt; for ledd med kun ett punktum, for å unngå unødvendig nøstet XML.</xs:documentation>
+                <xs:documentation>Snarvei for &lt;ledd&gt;&lt;p&gt;...&lt;/p&gt;&lt;/ledd&gt; for
+                  ledd med kun ett punktum, for å unngå unødvendig nøstet XML.</xs:documentation>
               </xs:annotation>
             </xs:element>
           </xs:choice>
@@ -161,10 +401,27 @@
   </xs:complexType>
 
   <xs:complexType name="typ_ledd">
+    <xs:annotation>
+      <xs:documentation>Ledd (avsnitt) i en paragraf. Kan inneholde punktum (&lt;p&gt;/&lt;pf&gt;)
+        og punktlister.</xs:documentation>
+    </xs:annotation>
     <xs:choice minOccurs="0" maxOccurs="unbounded">
-      <xs:element name="p" type="r:typ_punktum" minOccurs="0" />
-      <xs:element name="pf" type="r:typ_punktum_f" minOccurs="0" maxOccurs="unbounded" />
-      <xs:element name="punktliste" type="r:typ_punktliste" minOccurs="0" />
+      <xs:element name="p" type="r:typ_punktum" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Punktum (enkeltsetning i ren tekst) i leddet.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="pf" type="r:typ_punktum_f" minOccurs="0" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>Formatert punktum (setning med innfelt formatering/lovreferanser) i
+            leddet.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="punktliste" type="r:typ_punktliste" minOccurs="0">
+        <xs:annotation>
+          <xs:documentation>Punktliste/oppregning i leddet.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
     </xs:choice>
     <xs:attributeGroup ref="r:ag_regel" />
     <xs:attributeGroup ref="r:ag_id_optional" />
@@ -182,8 +439,8 @@
 
   <xs:complexType name="typ_punktum_f">
     <xs:annotation>
-      <xs:documentation>Formatert punktum (setning med innfelt formatering/lovreferanser). Brukes for
-        &lt;pf&gt; og &lt;punkt-f&gt;.</xs:documentation>
+      <xs:documentation>Formatert punktum (setning med innfelt formatering/lovreferanser). Brukes
+        for &lt;pf&gt; og &lt;punkt-f&gt;.</xs:documentation>
     </xs:annotation>
     <xs:complexContent>
       <xs:extension base="r:typ_formatert_setning" />
@@ -191,26 +448,65 @@
   </xs:complexType>
 
   <xs:complexType name="typ_lovreferanse">
+    <xs:annotation>
+      <xs:documentation>Strukturert henvisning til en norsk lov inne i en formatert setning
+        (&lt;pf&gt; eller &lt;punkt-f&gt;).</xs:documentation>
+    </xs:annotation>
     <xs:simpleContent>
       <xs:extension base="xs:normalizedString">
-        <xs:attribute name="referanse" use="optional" type="xs:normalizedString" />
-        <xs:attribute name="lenke" use="optional" type="xs:anyURI" />
-        <xs:attribute name="type" use="required" type="r:enm_lovverk" />
+        <xs:attribute name="referanse" use="optional" type="xs:normalizedString">
+          <xs:annotation>
+            <xs:documentation>Valgfri paragraf-/leddreferanse i den angitte loven (f.eks. «§ 5-13»
+              eller «§3»).</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="lenke" use="optional" type="xs:anyURI">
+          <xs:annotation>
+            <xs:documentation>Valgfri direkte URL (f.eks. til Lovdata) for lovreferansen.</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="lovverk" use="required" type="r:enm_lovverk">
+          <xs:annotation>
+            <xs:documentation>Identifikator for hvilket lovverk referansen peker til (fra
+              enm_lovverk).</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
 
   <xs:complexType name="typ_punktliste">
+    <xs:annotation>
+      <xs:documentation>Punktliste/oppregning med listepunkter i ren tekst (&lt;punkt&gt;) eller
+        formatert tekst (&lt;punkt-f&gt;).</xs:documentation>
+    </xs:annotation>
     <xs:choice minOccurs="1" maxOccurs="unbounded">
-      <xs:element name="punkt" type="r:typ_punktum" maxOccurs="unbounded" />
-      <xs:element name="punkt-f" maxOccurs="unbounded" type="r:typ_punktum_f" />
+      <xs:element name="punkt" type="r:typ_punktum" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>Listepunkt i ren tekst.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="punkt-f" maxOccurs="unbounded" type="r:typ_punktum_f">
+        <xs:annotation>
+          <xs:documentation>Formatert listepunkt med innfelt formatering/lovreferanser.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
     </xs:choice>
-    <xs:attribute name="type" use="required" type="r:enm_punkter" />
+    <xs:attribute name="type" use="required" type="r:enm_punkter">
+      <xs:annotation>
+        <xs:documentation>Listestil/markørtype for oppregningen (strek, ordenstall, bokstaver eller
+          romertall).</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
     <xs:attributeGroup ref="r:ag_regel" />
     <xs:attributeGroup ref="r:ag_id_optional" />
   </xs:complexType>
 
   <xs:complexType name="typ_setning">
+    <xs:annotation>
+      <xs:documentation>Basistype for enkeltsetninger i ren tekst med valgfrie ID-, nummererings- og
+        gyldighetsattributter.</xs:documentation>
+    </xs:annotation>
     <xs:simpleContent>
       <xs:extension base="xs:normalizedString">
         <xs:attributeGroup ref="r:ag_id_optional" />
@@ -220,11 +516,31 @@
   </xs:complexType>
 
   <xs:complexType name="typ_formatert_setning">
+    <xs:annotation>
+      <xs:documentation>Basistype for formaterte setninger satt sammen av tekstfragmenter og
+        lovreferanser.</xs:documentation>
+    </xs:annotation>
     <xs:choice minOccurs="0" maxOccurs="unbounded">
-      <xs:element name="n" type="xs:string" />
-      <xs:element name="b" type="xs:string" />
-      <xs:element name="u" type="xs:string" />
-      <xs:element name="lov" type="r:typ_lovreferanse" />
+      <xs:element name="n" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Normal (uformatert) tekstdel i en formatert setning.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="b" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Tekstdel i fet skrift.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="u" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>Understreket tekstdel.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="lov" type="r:typ_lovreferanse">
+        <xs:annotation>
+          <xs:documentation>Strukturert lovreferanse inne i en formatert setning.</xs:documentation>
+        </xs:annotation>
+      </xs:element>
     </xs:choice>
     <xs:attributeGroup ref="r:ag_regel" />
     <xs:attributeGroup ref="r:ag_id_optional" />
@@ -233,10 +549,14 @@
   <!-- Enumerasjoner ******************** -->
 
   <xs:simpleType name="enm_regelsett_type">
+    <xs:annotation>
+      <xs:documentation>Tillatte hovedtyper av regelsett i et borettslag.</xs:documentation>
+    </xs:annotation>
     <xs:restriction base="xs:token">
       <xs:enumeration value="vedtekter">
         <xs:annotation>
-          <xs:documentation>Borettslagets vedtekter (vedtas av generalforsamlingen med 2/3 flertall).</xs:documentation>
+          <xs:documentation>Borettslagets vedtekter (vedtas av generalforsamlingen med 2/3
+            flertall).</xs:documentation>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="husordensregler">
@@ -246,39 +566,90 @@
       </xs:enumeration>
       <xs:enumeration value="retningslinjer">
         <xs:annotation>
-          <xs:documentation>Retningslinjer som er referert i og formelt knyttet til vedtektene, og derfor krever 2/3 flertall på generalforsamlingen.</xs:documentation>
+          <xs:documentation>Retningslinjer som er referert i og formelt knyttet til vedtektene, og
+            derfor krever 2/3 flertall på generalforsamlingen.</xs:documentation>
         </xs:annotation>
       </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
 
   <xs:simpleType name="enm_vedtaksmyndighet">
+    <xs:annotation>
+      <xs:documentation>Hvilket organ i borettslaget som har vedtatt en revisjon.</xs:documentation>
+    </xs:annotation>
     <xs:restriction base="xs:token">
-      <xs:enumeration value="generalforsamling" />
-      <xs:enumeration value="styret" />
+      <xs:enumeration value="generalforsamling">
+        <xs:annotation>
+          <xs:documentation>Vedtatt av borettslagets generalforsamling (ordinær eller
+            ekstraordinær).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="styret">
+        <xs:annotation>
+          <xs:documentation>Vedtatt av borettslagets styre (typisk husordensregler etter brl § 5-11
+            fjerde ledd).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
 
   <xs:simpleType name="enm_handling">
+    <xs:annotation>
+      <xs:documentation>Type endring i en revisjons &lt;endringer&gt;-logg.</xs:documentation>
+    </xs:annotation>
     <xs:restriction base="xs:normalizedString">
-      <xs:enumeration value="sletting" />
+      <xs:enumeration value="sletting">
+        <xs:annotation>
+          <xs:documentation>Bestemmelsen ble fjernet eller opphevet i denne revisjonen.</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
       <!-- <xs:enumeration value="redigering"/> -->
-      <xs:enumeration value="tillegg" />
+      <xs:enumeration value="tillegg">
+        <xs:annotation>
+          <xs:documentation>Bestemmelsen ble lagt til i denne revisjonen.</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
 
   <xs:simpleType name="enm_punkter">
+    <xs:annotation>
+      <xs:documentation>Nummererings- eller markørstil for en &lt;punktliste&gt;.</xs:documentation>
+    </xs:annotation>
     <xs:restriction base="xs:normalizedString">
-      <xs:enumeration value="strek" />
-      <xs:enumeration value="ordenstall" />
-      <xs:enumeration value="små-bokstaver" />
-      <xs:enumeration value="store-bokstaver" />
-      <xs:enumeration value="romertall" />
+      <xs:enumeration value="strek">
+        <xs:annotation>
+          <xs:documentation>Unummererte strekpunkter (–).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="ordenstall">
+        <xs:annotation>
+          <xs:documentation>Nummerert liste med tall (1., 2., 3., ...).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="små-bokstaver">
+        <xs:annotation>
+          <xs:documentation>Liste merket med små bokstaver (a), b), c), ...).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="store-bokstaver">
+        <xs:annotation>
+          <xs:documentation>Liste merket med store bokstaver (A, B, C, ...).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="romertall">
+        <xs:annotation>
+          <xs:documentation>Liste merket med romertall (i, ii, iii, ... / I, II, III, ...).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
     </xs:restriction>
-
   </xs:simpleType>
 
   <xs:simpleType name="enm_lovverk">
+    <xs:annotation>
+      <xs:documentation>Kjente norske lover som kan refereres strukturert med &lt;lov
+        lovverk="..."&gt;.</xs:documentation>
+    </xs:annotation>
     <xs:restriction base="xs:NCName">
       <xs:enumeration value="brl-1960">
         <xs:annotation>
@@ -311,12 +682,23 @@
   </xs:simpleType>
 
   <xs:simpleType name="enm_hash_algoritme">
+    <xs:annotation>
+      <xs:documentation>Støttede hash-algoritmer for &lt;verifikasjon&gt;.</xs:documentation>
+    </xs:annotation>
     <xs:restriction base="xs:token">
-      <xs:enumeration value="sha256" />
+      <xs:enumeration value="sha256">
+        <xs:annotation>
+          <xs:documentation>SHA-256 (32 byte / 64 heksadesimale tegn).</xs:documentation>
+        </xs:annotation>
+      </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
 
   <xs:simpleType name="typ_pid">
+    <xs:annotation>
+      <xs:documentation>Permanent elementidentifikator på 6 byte (12 heksadesimale tegn), generert
+        tilfeldig én gang og bevart på tvers av endringer.</xs:documentation>
+    </xs:annotation>
     <xs:restriction base="xs:hexBinary">
       <!-- length in bytes, equals 12 digits in hexBinary -->
       <xs:length value="6" />
@@ -324,6 +706,9 @@
   </xs:simpleType>
 
   <xs:simpleType name="typ_hash">
+    <xs:annotation>
+      <xs:documentation>SHA-256-hash på 32 byte (64 heksadesimale tegn).</xs:documentation>
+    </xs:annotation>
     <xs:restriction base="xs:hexBinary">
       <!-- length in bytes, equals 64 digits in hexBinary -->
       <xs:length value="32" />
@@ -333,41 +718,92 @@
   <!-- Attributter **************************************************** -->
 
   <xs:attributeGroup name="ag_permanent_id">
-    <xs:attribute name="pid" type="r:typ_pid" use="optional" />
+    <xs:annotation>
+      <xs:documentation>Attributtgruppe for valgfri permanent identifikator (@pid).</xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="pid" type="r:typ_pid" use="optional">
+      <xs:annotation>
+        <xs:documentation>Valgfri permanent identifikator (12 heksadesimale tegn / 6 byte), unik
+          innenfor hvert &lt;dokument&gt; og brukt som nøkkel i &lt;verifikasjon&gt;.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:attributeGroup>
 
   <xs:attributeGroup name="ag_id">
-    <xs:attribute name="id" type="xs:ID" use="required" />
+    <xs:annotation>
+      <xs:documentation>Attributtgruppe med påkrevd XML @id og valgfri permanent @pid.</xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="id" type="xs:ID" use="required">
+      <xs:annotation>
+        <xs:documentation>Påkrevd unik XML-identifikator innenfor hele regelsettet, brukt av
+          IDREF/IDREFS (f.eks. dokument-ref, erstatter og regel-ref).</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
     <xs:attributeGroup ref="r:ag_permanent_id" />
   </xs:attributeGroup>
 
   <xs:attributeGroup name="ag_id_optional">
-    <xs:attribute name="id" type="xs:ID" use="optional" />
+    <xs:annotation>
+      <xs:documentation>Attributtgruppe med valgfri XML @id og valgfri permanent @pid.</xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="id" type="xs:ID" use="optional">
+      <xs:annotation>
+        <xs:documentation>Valgfri unik XML-identifikator innenfor hele regelsettet, brukt av
+          IDREF/IDREFS ved endringer eller erstatninger.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
     <xs:attributeGroup ref="r:ag_permanent_id" />
   </xs:attributeGroup>
 
   <xs:attributeGroup name="ag_nummerert_under">
+    <xs:annotation>
+      <xs:documentation>Attributtgruppe for å styre nummerering av underelementer.</xs:documentation>
+    </xs:annotation>
     <xs:attribute name="nummerert-under" type="xs:boolean" use="optional" default="0">
       <xs:annotation>
-        <xs:documentation> Slå av og på nummerering under nåværende element. 0 = av, 1 = på. </xs:documentation>
+        <xs:documentation>Slå av og på nummerering under nåværende element. 0 = av, 1 = på.</xs:documentation>
       </xs:annotation>
     </xs:attribute>
   </xs:attributeGroup>
 
   <xs:attributeGroup name="ag_nummerert">
+    <xs:annotation>
+      <xs:documentation>Attributtgruppe for å styre nummerering av både nåværende element og dets
+        underelementer.</xs:documentation>
+    </xs:annotation>
     <xs:attributeGroup ref="r:ag_nummerert_under" />
     <xs:attribute name="nummerert" type="xs:boolean" use="optional">
       <xs:annotation>
-        <xs:documentation> Slå av og på nummerering av nåværende element. 0 = av, 1 = på. </xs:documentation>
+        <xs:documentation>Slå av og på nummerering av nåværende element. 0 = av, 1 = på.</xs:documentation>
       </xs:annotation>
     </xs:attribute>
   </xs:attributeGroup>
 
   <xs:attributeGroup name="ag_regel">
+    <xs:annotation>
+      <xs:documentation>Felles attributter for alle regelelementer: nummerering, gyldighetsperiode
+        og erstattede elementer.</xs:documentation>
+    </xs:annotation>
     <xs:attributeGroup ref="r:ag_nummerert" />
-    <xs:attribute name="gyldig-fra" type="xs:date" use="optional" />
-    <xs:attribute name="gyldig-til" type="xs:date" use="optional" default="9999-01-01" />
-    <xs:attribute name="erstatter" type="xs:IDREFS" />
+    <xs:attribute name="gyldig-fra" type="xs:date" use="optional">
+      <xs:annotation>
+        <xs:documentation>Inklusiv startdato for når bestemmelsen gjelder. Hvis utelatt arves
+          verdien fra forelderelementet.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="gyldig-til" type="xs:date" use="optional" default="9999-01-01">
+      <xs:annotation>
+        <xs:documentation>Inklusiv sluttdato for bestemmelsen: gyldig til og med denne datoen
+          ([gyldig-fra, gyldig-til]). Standard er 9999-01-01 (gjeldende). Hvis utelatt arves
+          verdien fra forelderelementet ved preprosessering.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="erstatter" type="xs:IDREFS">
+      <xs:annotation>
+        <xs:documentation>Mellomromseparert liste av @id-verdier for tidligere bestemmelser som
+          denne erstatter.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:attributeGroup>
 
 </xs:schema>

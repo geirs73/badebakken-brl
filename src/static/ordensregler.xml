@@ -5,12 +5,12 @@
     gyldig-fra="1987-01-01" (fjernet fra <dokument>), mens <revisjon> har
     vedtaksdato/gyldig-fra="1989-04-18" og vedtaket nevner opprinnelig vedtak
     19. februar 1987. Bekreft dato og om 1989-04-18 bør være revisjon 1. -->
-    <versjon nummer="1" dokument-id="ordensregler-1987">
+    <versjon nummer="1" dokument-ref="ordensregler-1987">
       <revisjoner>
         <revisjon nummer="0" vedtaksdato="1989-04-18" gyldig-fra="1989-04-18">
           <vedtak>vedtatt på konstituerende generalforsamling 19. februar 1987 med senere endringer,
             senest 18. april 1989</vedtak>
-          <!-- <endringer> <endring referanse="foobar" handling="tillegg" /> </endringer> -->
+          <!-- <endringer> <endring regel-ref="foobar" handling="tillegg" /> </endringer> -->
         </revisjon>
       </revisjoner>
     </versjon>
@@ -20,7 +20,7 @@
       <tittel>Husordensregler for Badebakken Borettslag</tittel>
 
       <paragraf id="p1987-1">
-        <tittel>Innledning</tittel>
+        <overskrift>Innledning</overskrift>
         <ledd id="p1987-1-1">
           <pf>
             <n>Hver beboer plikter å påse at han, hans husstand eller andre som
@@ -38,7 +38,7 @@
         </ledd>
       </paragraf>
       <paragraf id="x">
-        <tittel/>
+        <overskrift/>
         <ledd>
           <p>Mellom kl. 23.00 - 07.00 skal det være nattero i boligene og på
             borettslagets område. I dette tidsrommet skal det ikke spilles på

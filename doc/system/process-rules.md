@@ -2,7 +2,7 @@
 
 ## 1. Purpose & Overview
 
-[`process-rules.ps1`](../../src/static/process-rules.ps1) is a PowerShell 7.5+ script that reads a Norwegian housing company (*boligselskap* / *borettslag*) rule-set XML document and maintains permanent IDs (`pid`) and a per-`<dokument>` `<verifikasjon algoritme="sha256">` checksum manifest containing `<sjekksum pid="..." hash="..." />` entries sorted by `pid`.
+[`process-rules.ps1`](../../src/static/process-rules.ps1) is a PowerShell 7.5+ script that reads a Norwegian housing company (*boligselskap* / *borettslag*) rule-set XML document and maintains permanent IDs (`pid`) and a per-`<dokument>` `<verifikasjon algoritme="sha256">` checksum manifest containing `<sjekksum pid-ref="..." hash="..." />` entries sorted by `pid-ref`.
 
 Target elements inside each `<dokument>` are:
 
@@ -11,7 +11,7 @@ Target elements inside each `<dokument>` are:
 - `<ledd-p>` (single-sentence subsection shorthand)
 - `<punkt>` (plain-text list item)
 - `<punkt-f>` (formatted list item)
-- `<tittel>` (headings for `<kapittel>` and `<paragraf>`; document-level `<dokument>/<tittel>` is excluded)
+- `<overskrift>` (headings for `<kapittel>` and `<paragraf>`; document-level `<tittel>` is excluded)
 
 Hashes are stored exclusively in `<verifikasjon>` (never inline on individual clauses). The script also supports a read-only `-Verify` mode to detect edits, missing checksums, orphaned entries, or duplicate `pid`s.
 
@@ -28,7 +28,8 @@ It replaces the legacy C# `Processor` CLI in `src/processor/`.
 | `ordensregler` | House rules | [`src/static/ordensregler.xml`](../../src/static/ordensregler.xml) |
 | `eksempel` | Example | Default output filename `vedtekter-eksempel-proc.xml` |
 | `boligselskapsregler` | Housing company rules | Umbrella term (*boligselskap* covers *borettslag*, *boligaksjeselskap*, etc.); used in the XML namespace & [`boligselskapsregler.xsd`](../../src/static/boligselskapsregler.xsd) |
-| `tittel` | Title / heading | Heading for a `<dokument>` (which may contain `<linje>` child elements), `<kapittel>`, or `<paragraf>` |
+| `tittel` | Document title | Document-level title inside `<dokument>` (may contain `<linje>` child elements; no `pid`/`hash`) |
+| `overskrift` | Heading | Heading for a `<kapittel>` or `<paragraf>` (supports `pid` and checksum in `<verifikasjon>`) |
 | `kapittel` | Chapter | Top-level section inside `<dokument>` |
 | `paragraf` | Section / article (`§`) | **False friend:** Not an English prose paragraph |
 | `ledd` | Subsection / paragraph | Subdivision within a `<paragraf>` containing one or more `<p>`, `<pf>`, or `<punktliste>` children |
@@ -37,7 +38,7 @@ It replaces the legacy C# `Processor` CLI in `src/processor/`.
 | `pf` (`formatert punktum`) | Formatted sentence | Sentence with inline `<n>`, `<b>`, `<u>`, `<lov>` children |
 | `punktliste` / `punkt` / `punkt-f` | List / list item / formatted list item | Bullet/numbered lists inside provisions |
 | `verifikasjon` | Verification | Per-`<dokument>` manifest element holding `<sjekksum>` checksum entries |
-| `sjekksum` | Checksum | Child element of `<verifikasjon>` binding a `pid` to its SHA-256 `hash` |
+| `sjekksum` | Checksum | Child element of `<verifikasjon>` binding a `pid-ref` to its SHA-256 `hash` |
 
 ---
 
@@ -80,7 +81,7 @@ Source: [`src/static/process-rules.ps1`](../../src/static/process-rules.ps1)
 
 Reads the root element's namespace (`$ns = $doc.Root.Name.Namespace`; `urn:net.yxney.boligselskapsregler` for `vedtekter.xml` and `ordensregler.xml`) and iterates over every `<dokument>` element independently.
 
-Target elements inside each `<dokument>` (excluding anything inside `<verifikasjon>`) are elements whose `XName` is `$ns + 'p'`, `$ns + 'pf'`, `$ns + 'ledd-p'`, `$ns + 'punkt'`, `$ns + 'punkt-f'`, or `$ns + 'tittel'` (when its parent is **not** `$ns + 'dokument'`). There is **no temporal or version filtering**—all `<dokument>` versions and expired provisions are processed.
+Target elements inside each `<dokument>` (excluding anything inside `<verifikasjon>`) are elements whose `XName` is `$ns + 'p'`, `$ns + 'pf'`, `$ns + 'ledd-p'`, `$ns + 'punkt'`, `$ns + 'punkt-f'`, or `$ns + 'overskrift'`. There is **no temporal or version filtering**—all `<dokument>` versions and expired provisions are processed.
 
 - **Text normalization & SHA-256 hashing:**
   - Extracts `$element.Value` (for `<pf>` and `<punkt-f>`, concatenating text of inline `<n>`, `<b>`, `<u>`, `<lov>` children without markup).
@@ -96,7 +97,7 @@ Target elements inside each `<dokument>` (excluding anything inside `<verifikasj
    - Preserves an existing non-empty `pid` unless `-RegeneratePid` is set; otherwise generates a **12-character lowercase hex** `pid` from 6 cryptographically random bytes (`RandomNumberGenerator::Fill`), retrying on collision within the `<dokument>`.
    - Computes the SHA-256 hex digest and records `(pid, hash)`.
 3. Removes any existing `<verifikasjon>` child and trims trailing pure-whitespace text nodes inside `<dokument>` so repeated runs are **idempotent**.
-4. Appends `<verifikasjon algoritme="sha256">` containing `<sjekksum pid="..." hash="..." />` entries **sorted alphabetically by `pid`** (`StringComparer::Ordinal`), indented to match `<dokument>`.
+4. Appends `<verifikasjon algoritme="sha256">` containing `<sjekksum pid-ref="..." hash="..." />` entries **sorted alphabetically by `pid-ref`** (`StringComparer::Ordinal`), indented to match `<dokument>`.
 
 #### Verify Mode (`-Verify`)
 
@@ -105,7 +106,7 @@ Performs a read-only check across every `<dokument>` and collects **all** issues
 - Duplicate `pid`s on `<dokument>` or any non-`<verifikasjon>` descendant.
 - Missing or multiple `<verifikasjon>` elements (when target elements exist).
 - Unsupported `algoritme` attribute (must be `sha256` if present).
-- Missing `pid`/`hash` or duplicate `pid` entries inside `<verifikasjon>/<sjekksum>`.
+- Missing `pid-ref`/`hash` or duplicate `pid-ref` entries inside `<verifikasjon>/<sjekksum>`.
 - Target elements missing `pid` or missing from `<verifikasjon>`.
 - SHA-256 hash mismatches between computed text digest and `<sjekksum/@hash>`.
 - Orphaned `<sjekksum>` entries whose `pid` matches no target element.
@@ -132,6 +133,6 @@ In [`boligselskapsregler.xsd`](../../src/static/boligselskapsregler.xsd):
 - **`ag_permanent_id`:** Defines **only** optional `pid` (`r:typ_pid`); inline `hash` has been removed.
 - **`typ_dokument`:** Allows an optional `<verifikasjon>` element (`minOccurs="0" maxOccurs="1"`) after the main body `<xs:choice>`.
 - **Identity constraints on `<dokument>`:**
-  - `unique_dokument_pid` (`<xs:unique>`): Guarantees every `@pid` across `<dokument>` and its rule descendants (excluding `<verifikasjon>`) is unique within that `<dokument>`, while still permitting unenriched source files without `@pid`.
-  - `unique_verifikasjon_pid` (`<xs:unique>`): Guarantees each `<sjekksum/@pid>` appears at most once in `<verifikasjon>`.
-  - `keyref_verifikasjon_pid` (`<xs:keyref>`): Guarantees every `<sjekksum/@pid>` in `<verifikasjon>` references an existing `@pid` within the same `<dokument>`.
+  - `unique_dokument_pid` (`<xs:unique>`): Guarantees every `@pid` across `<dokument>` and its rule descendants (including `.//r:overskrift`, excluding `<verifikasjon>`) is unique within that `<dokument>`, while still permitting unenriched source files without `@pid`.
+  - `unique_verifikasjon_pid` (`<xs:unique>`): Guarantees each `<sjekksum/@pid-ref>` appears at most once in `<verifikasjon>`.
+  - `keyref_verifikasjon_pid` (`<xs:keyref>`): Guarantees every `<sjekksum/@pid-ref>` in `<verifikasjon>` references an existing `@pid` within the same `<dokument>`.

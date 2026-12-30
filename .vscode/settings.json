@@ -1,4 +1,14 @@
 {
+    "cSpell.ignorePaths": [
+        "package-lock.json",
+        "node_modules",
+        "vscode-extension",
+        ".git/objects",
+        ".vscode",
+        ".vscode-insiders",
+        "*.html",
+        "*.less"
+    ],
     "cSpell.words": [
         "aktsomhetsnivået",
         "andelsnummer",
@@ -143,28 +153,47 @@
         "vipps",
         "yxney"
     ],
+    "editor.wordBasedSuggestions": "off",
+    "vssolution.xmlClosingTagSpace": false,
     "xml.catalogs": [
         "./src/static/catalog.xml"
     ],
-    "cSpell.ignorePaths": [
-        "package-lock.json",
-        "node_modules",
-        "vscode-extension",
-        ".git/objects",
-        ".vscode",
-        ".vscode-insiders",
-        "*.html",
-        "*.less"
-    ],
     "xml.codeLens.enabled": true,
     "xml.completion.autoCloseRemovesContent": false,
-    "XSLT.tasks.saxonJar": "src\\lib\\saxon-he-12.2.jar",
-    "XSLT.resources.xsltPackages": [],
+    "xml.foldings.includeClosingTagInFold": true,
+    "xml.format.blockElements": [],
+    "xml.format.closingBracketNewLine": false,
     "xml.format.emptyElements": "collapse",
-    "xml.format.joinCommentLines": true,
-    "vssolution.xmlClosingTagSpace": false,
-    "editor.wordBasedSuggestions": "off",
-    "xml.format.grammarAwareFormatting": true,
+    "xml.format.enabled": true,
     "xml.format.enforceQuoteStyle": "preferred",
+    "xml.format.grammarAwareFormatting": true,
+    "xml.format.joinCDATALines": false,
+    "xml.format.joinCommentLines": false,
+    "xml.format.joinContentLines": true,
+    "xml.format.legacy": false,
+    "xml.format.maxLineWidth": 100,
+    "xml.format.mixedContent": "normalize",
+    "xml.format.preserveAttributeLineBreaks": true,
+    "xml.format.preservedNewlines": 2,
+    "xml.format.preserveEmptyContent": true,
+    "xml.format.preserveSpace": [
+        "xsl:text",
+        "xsl:comment",
+        "xsl:processing-instruction",
+        "literallayout",
+        "programlisting",
+        "screen",
+        "synopsis",
+        "pre",
+        "xd:pre",
+        "style",
+        "script"
+    ],
+    "xml.format.profiles": [],
     "xml.format.spaceBeforeEmptyCloseTag": true,
+    "xml.format.splitAttributes": "preserve",
+    "xml.format.splitAttributesIndentSize": 2,
+    "xml.format.xsiSchemaLocationSplit": "onPair",
+    "XSLT.resources.xsltPackages": [],
+    "XSLT.tasks.saxonJar": "src\\lib\\saxon-he-12.2.jar"
 }

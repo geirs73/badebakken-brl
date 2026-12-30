@@ -28,10 +28,10 @@ Sentrale virkninger av overgangsregelen i burettslagslova `§ 14-11`:
 
 Overgangen forklarer hvorfor [`vedtekter.xml`](../../src/static/vedtekter.xml) er delt inn i to hovedversjoner (`<versjon>`):
 
-- **`v1` (`<versjon nummer="1" dokument-id="v1">`)** — De opprinnelige vedtektene fra 1987, vedtatt under borettslagsloven av 1960.
-- **`v2` (`<versjon nummer="2" dokument-id="v2" erstatter="v1">`)** — De nye vedtektene tilpasset burettslagslova av 2003, vedtatt på generalforsamling **11. april 2005**.
+- **`v1` (`<versjon nummer="1" dokument-ref="v1">`)** — De opprinnelige vedtektene fra 1987, vedtatt under borettslagsloven av 1960.
+- **`v2` (`<versjon nummer="2" dokument-ref="v2" erstatter="v1">`)** — De nye vedtektene tilpasset burettslagslova av 2003, vedtatt på generalforsamling **11. april 2005**.
 
-Som nevnt i `<beskrivelse>` på `v2`, revisjon `0`, ble `v2` vedtatt betinget fordi den nye loven ennå ikke hadde trådt i kraft (den ble foreløpig antatt å tre i kraft `2005-07-01`, mens faktisk ikrafttredelse ble **`2005-08-15`**). Dermed fortsatte `v1` å gjelde frem til loven trådte i kraft (i tråd med skjemaets eksklusive `gyldig-til`-konvensjon, altså `gyldig-til="2005-08-15"` når dette er bekreftet i gjennomgangen av `OBS/OUT-OF-SYNC`-kommentarene).
+Som nevnt i `<beskrivelse>` på `v2`, revisjon `0`, ble `v2` vedtatt betinget fordi den nye loven ennå ikke hadde trådt i kraft (den ble foreløpig antatt å tre i kraft `2005-07-01`, mens faktisk ikrafttredelse ble **`2005-08-15`**). Dermed fortsatte `v1` å gjelde til og med dagen før loven trådte i kraft (i tråd med skjemaets inklusive `gyldig-til`-konvensjon, altså `gyldig-til="2005-08-14"`).
 
 ---
 

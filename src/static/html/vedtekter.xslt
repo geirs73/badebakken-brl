@@ -20,7 +20,7 @@
     </xsl:template>
     <xsl:template match="r:revisjon">
         <xsl:variable name="revisjon" select="@gyldig-fra"/>
-        <xsl:variable name="dokumentId" select="../../@dokument-id"/>
+        <xsl:variable name="dokumentId" select="../../@dokument-ref"/>
 
         <xsl:message><xsl:text>Fant revisjon: </xsl:text><xsl:value-of
                 select="@gyldig-fra"/></xsl:message>
@@ -76,7 +76,7 @@
         </xsl:apply-templates>
     </xsl:template>
 
-    <xsl:template match="r:tittel" mode="kapittel">
+    <xsl:template match="r:overskrift" mode="kapittel">
         <xsl:param name="number"/>
         <h2>
             <xsl:value-of select="$number"/>
@@ -95,7 +95,7 @@
         </xsl:apply-templates>
     </xsl:template>
 
-    <xsl:template match="r:tittel" mode="paragraf">
+    <xsl:template match="r:overskrift" mode="paragraf">
         <xsl:param name="number"/>
         <h3>
             <xsl:number format="1." level="any" count="r:kapittel"/>

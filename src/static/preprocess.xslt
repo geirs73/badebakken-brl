@@ -13,7 +13,7 @@
         <xsl:variable name="versjon" select="../../@nummer"/>
         <xsl:variable name="revisjonNummer" select="@nummer"/>
         <xsl:variable name="revisjon" select="@gyldig-fra"/>
-        <xsl:variable name="dokumentId" select="../../@dokument-id"/>
+        <xsl:variable name="dokumentId" select="../../@dokument-ref"/>
         <xsl:message>
             <xsl:value-of select="$outfilename"/>
             <xsl:value-of select="$outdirectory"/>
