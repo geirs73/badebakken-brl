@@ -1,113 +1,120 @@
 <regelsett xmlns="urn:net.yxney.boligselskapsregler" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <!-- The schema is bound using catalog.xml -->
-  <revisjoner>
-    <revisjon gyldig-fra="1987-01-01" dokument-id="v1">
-      <vedtak>Lorem ipsum</vedtak>
-      <beskrivelse>Lorem ipsum</beskrivelse>
-      <endringer>
-        <endring handling="tillegg" referanse="v1" />
-      </endringer>
-    </revisjon>
-    <revisjon gyldig-fra="2005-08-15" vedtaksdato="2005-04-11" dokument-id="v2">
-      <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
-        1987, med senere endringer og sist den 11. april 2005</vedtak>
-      <beskrivelse>Bakgrunnen for nye vedtekter var at Stortinget hadde
-        vedtatt ny lov om borettslag. Denne loven trer muligens i kraft den
-        01.07.05 og vedtektene vil derfor ikke ta til å gjelde før loven trer
-        i kraft. Dvs at de gamle vedtektene gjelder inntil ny lov trer i
-        funksjon.</beskrivelse>
-      <endringer>
-        <endring handling="sletting" referanse="v1" />
-        <endring handling="tillegg" referanse="v2" />
-      </endringer>
-    </revisjon>
+  <versjoner>
+    <!-- OBS/OUT-OF-SYNC: Tidligere hadde <revisjon> gyldig-fra="1987-01-01" mens <dokument id="v1"> hadde gyldig-fra="1987-02-19" og gyldig-til="2004-12-31" (gap frem til v2 2005-08-15). Bekreft gyldig-fra og gyldig-til. -->
+    <versjon nummer="1" dokument-id="v1" gyldig-til="2004-12-31">
+      <revisjoner>
+        <revisjon nummer="0" gyldig-fra="1987-02-19">
+          <vedtak>Lorem ipsum</vedtak>
+          <beskrivelse>Lorem ipsum</beskrivelse>
+          <!-- Tidligere <endringer><endring handling="tillegg" referanse="v1" /></endringer> fjernet som overflødig for revisjon 0 -->
+        </revisjon>
+      </revisjoner>
+    </versjon>
 
-    <revisjon gyldig-fra="2009-05-07" dokument-id="v2">
-      <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
-        1987, med senere endringer og sist den 7. mai 2009</vedtak>
-      <beskrivelse>Ny paragraf §2-4 om sammenslåing av
-        andelsleiligheter</beskrivelse>
-      <endringer>
-        <endring handling="tillegg" referanse="v2_k2_5" />
-      </endringer>
-    </revisjon>
+    <!-- OBS/OUT-OF-SYNC: Tidligere hadde <dokument id="v2"> gyldig-fra="2005-07-01" (fjernet fra <dokument>), mens <revisjon> hadde gyldig-fra="2005-08-15". Bekreft dato. -->
+    <versjon nummer="2" dokument-id="v2" erstatter="v1">
+      <revisjoner>
+        <revisjon nummer="0" vedtaksdato="2005-04-11" gyldig-fra="2005-08-15">
+          <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
+            1987, med senere endringer og sist den 11. april 2005</vedtak>
+          <beskrivelse>Bakgrunnen for nye vedtekter var at Stortinget hadde
+            vedtatt ny lov om borettslag. Denne loven trer muligens i kraft den
+            01.07.05 og vedtektene vil derfor ikke ta til å gjelde før loven trer
+            i kraft. Dvs at de gamle vedtektene gjelder inntil ny lov trer i
+            funksjon.</beskrivelse>
+          <!-- Tidligere <endringer> (sletting v1 / tillegg v2) erstattet av erstatter="v1" på <versjon> -->
+        </revisjon>
 
-    <revisjon gyldig-fra="2011-05-18" dokument-id="v2">
-      <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
-        1987, med senere endringer og sist den 18. mai 2011</vedtak>
-      <beskrivelse />
-      <endringer>
-        <endring handling="tillegg" referanse="v2_k5_1_8_v1" />
-        <endring handling="tillegg" referanse="v2_k5_2_6_v1" />
-      </endringer>
-    </revisjon>
+        <revisjon nummer="1" gyldig-fra="2009-05-07">
+          <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
+            1987, med senere endringer og sist den 7. mai 2009</vedtak>
+          <beskrivelse>Ny paragraf §2-4 om sammenslåing av
+            andelsleiligheter</beskrivelse>
+          <!-- OBS/OUT-OF-SYNC: <endring referanse="v2_k2_5" /> peker på v2_k2_5 (2012-08-20), mens beskrivelsen og gyldig-fra="2009-05-07" gjelder v2_k2_4. -->
+          <endringer>
+            <endring handling="tillegg" referanse="v2_k2_5" />
+          </endringer>
+        </revisjon>
 
-    <revisjon gyldig-fra="2012-08-20" dokument-id="v2">
-      <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
-        1987, med senere endringer og sist den 20. august 2012</vedtak>
-      <endringer>
-        <endring handling="tillegg" referanse="v2_k2_5" />
-      </endringer>
-    </revisjon>
+        <revisjon nummer="2" gyldig-fra="2011-05-18">
+          <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
+            1987, med senere endringer og sist den 18. mai 2011</vedtak>
+          <beskrivelse />
+          <endringer>
+            <endring handling="tillegg" referanse="v2_k5_1_8_v1" />
+            <endring handling="tillegg" referanse="v2_k5_2_6_v1" />
+          </endringer>
+        </revisjon>
 
-    <revisjon gyldig-fra="2014-06-05" dokument-id="v2">
-      <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
-        1987, med senere endringer og sist den 5. juni 2014</vedtak>
-      <endringer>
-        <endring handling="sletting" referanse="v2_k2_1_4_x1" />
-        <endring handling="tillegg" referanse="v2_k2_6" />
-        <endring handling="tillegg" referanse="v2_k5_1_9" />
-        <endring handling="tillegg" referanse="v2_k5_1_10" />
-        <endring handling="tillegg" referanse="v2_k5_3" />
-      </endringer>
-    </revisjon>
+        <revisjon nummer="3" gyldig-fra="2012-08-20">
+          <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
+            1987, med senere endringer og sist den 20. august 2012</vedtak>
+          <endringer>
+            <endring handling="tillegg" referanse="v2_k2_5" />
+          </endringer>
+        </revisjon>
 
-    <revisjon gyldig-fra="2015-06-03" dokument-id="v2">
-      <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
-        1987, med senere endringer og sist den 3. juni 2015</vedtak>
-      <endringer>
-        <endring handling="tillegg" referanse="v2_k2_7" />
-      </endringer>
-    </revisjon>
+        <revisjon nummer="4" gyldig-fra="2014-06-05">
+          <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
+            1987, med senere endringer og sist den 5. juni 2014</vedtak>
+          <endringer>
+            <endring handling="sletting" referanse="v2_k2_1_4_x1" />
+            <endring handling="tillegg" referanse="v2_k2_6" />
+            <endring handling="tillegg" referanse="v2_k5_1_9" />
+            <endring handling="tillegg" referanse="v2_k5_1_10" />
+            <endring handling="tillegg" referanse="v2_k5_3" />
+          </endringer>
+        </revisjon>
 
-    <revisjon gyldig-fra="2016-06-01" dokument-id="v2">
-      <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
-        1987, med senere endringer og sist den 1. juni 2016</vedtak>
-      <endringer>
-        <endring handling="tillegg" referanse="v2_k5_2_7" />
-      </endringer>
-    </revisjon>
+        <revisjon nummer="5" gyldig-fra="2015-06-03">
+          <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
+            1987, med senere endringer og sist den 3. juni 2015</vedtak>
+          <endringer>
+            <endring handling="tillegg" referanse="v2_k2_7" />
+          </endringer>
+        </revisjon>
 
-    <revisjon gyldig-fra="2018-05-31" dokument-id="v2">
-      <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
-        1987, med senere endringer og sist den 31. mai 2018</vedtak>
-      <endringer>
-        <endring handling="tillegg" referanse="v2_k2_4_5" />
-        <endring handling="tillegg" referanse="v2_k2_4_6" />
-        <endring handling="tillegg" referanse="v2_k2_4_7" />
-      </endringer>
-    </revisjon>
+        <revisjon nummer="6" gyldig-fra="2016-06-01">
+          <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
+            1987, med senere endringer og sist den 1. juni 2016</vedtak>
+          <endringer>
+            <endring handling="tillegg" referanse="v2_k5_2_7" />
+          </endringer>
+        </revisjon>
 
-    <revisjon gyldig-fra="2023-05-30" dokument-id="v2">
-      <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
-        1987, med senere endringer og sist den 30. mai 2023</vedtak>
-      <beskrivelse />
-      <endringer>
-        <endring handling="sletting" referanse="v2_k5_1_8_v2" />
-        <endring handling="tillegg" referanse="v2_k5_1_8_v2" />
-        <endring handling="sletting" referanse="v2_k5_1_9_1_v1" />
-        <endring handling="tillegg" referanse="v2_k5_1_9_1_v2" />
-        <endring handling="sletting" referanse="v2_k5_1_9_2_v1" />
-        <endring handling="tillegg" referanse="v2_k5_1_9_2_v2" />
-        <endring handling="sletting" referanse="v2_k5_2_6_v1" />
-        <endring handling="tillegg" referanse="v2_k5_2_6_v2" />
-      </endringer>
-    </revisjon>
+        <revisjon nummer="7" gyldig-fra="2018-05-31">
+          <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
+            1987, med senere endringer og sist den 31. mai 2018</vedtak>
+          <endringer>
+            <endring handling="tillegg" referanse="v2_k2_4_5" />
+            <endring handling="tillegg" referanse="v2_k2_4_6" />
+            <endring handling="tillegg" referanse="v2_k2_4_7" />
+          </endringer>
+        </revisjon>
 
-  </revisjoner>
+        <revisjon nummer="8" gyldig-fra="2023-05-30">
+          <vedtak>Vedtatt på konstituerende generalforsamling den 19. februar
+            1987, med senere endringer og sist den 30. mai 2023</vedtak>
+          <beskrivelse />
+          <!-- OBS/OUT-OF-SYNC: sletting peker på v2_k5_1_8_v2 i stedet for v2_k5_1_8_v1 (som har gyldig-til="2023-05-30"). -->
+          <endringer>
+            <endring handling="sletting" referanse="v2_k5_1_8_v2" />
+            <endring handling="tillegg" referanse="v2_k5_1_8_v2" />
+            <endring handling="sletting" referanse="v2_k5_1_9_1_v1" />
+            <endring handling="tillegg" referanse="v2_k5_1_9_1_v2" />
+            <endring handling="sletting" referanse="v2_k5_1_9_2_v1" />
+            <endring handling="tillegg" referanse="v2_k5_1_9_2_v2" />
+            <endring handling="sletting" referanse="v2_k5_2_6_v1" />
+            <endring handling="tillegg" referanse="v2_k5_2_6_v2" />
+          </endringer>
+        </revisjon>
+      </revisjoner>
+    </versjon>
+  </versjoner>
 
   <dokumenter>
-    <dokument nummerert-under="true" id="v2" gyldig-fra="2005-07-01" pid="2dc4167fb26d" erstatter="v1">
+    <dokument nummerert-under="true" id="v2" pid="2dc4167fb26d">
       <tittel>
         <linje>Vedtekter</linje>
         <linje>for</linje>
@@ -1028,7 +1035,7 @@
     <!-- ******************************************* -->
     <!-- Første versjon av vedtektene pre ny brl-lov -->
     <!-- ******************************************* -->
-    <dokument id="v1" gyldig-fra="1987-02-19" gyldig-til="2004-12-31" nummerert-under="1">
+    <dokument id="v1" nummerert-under="1">
       <paragraf id="v1_1">
         <tittel>Navn, lagsform, formål og forretningskontor</tittel>
 

@@ -6,8 +6,8 @@ This repository manages Badebakken borettslag's formal rule documents—bylaws (
 
 Instead of keeping separate copies of the bylaws for every general assembly (*generalforsamling*) amendment since 1987, all historical and current provisions live together in one XML tree:
 
-- **`<revisjoner>`** lists each official revision (`<revisjon>`), recording when it took effect (`gyldig-fra`), when it was adopted (`vedtaksdato`), which root document it applies to (`dokument-id`), the resolution text (`<vedtak>`), and a changelog (`<endringer>`).
-- **`<dokumenter>`** contains the structural hierarchy (`<dokument>` → `<kapittel>` → `<paragraf>` → `<ledd>` / `<ledd-p>` → `<p>` / `<pf>` / `<punktliste>`), where `<ledd-p>` is a shorthand for `<ledd><p>…</p></ledd>` on subsections with only one sentence/paragraph to avoid writing verbose nested XML. Individual nodes carry sparse `gyldig-fra`, `gyldig-til`, and `erstatter` attributes at whichever level an addition, replacement, or deletion occurred.
+- **`<versjoner>`** lists each major document edition (`<versjon>`), with `nummer`, `dokument-id` (referencing `<dokument>`), optional `erstatter` (replaced version/document ID), and optional `gyldig-til`. Each `<versjon>` contains a **`<revisjoner>`** element listing its revisions (`<revisjon>`), starting at **`nummer="0"`** as the baseline (single source of truth for the initial `vedtaksdato`, `gyldig-fra`, and `<vedtak>`), followed by numbered amendments (`nummer="1"`, `2`, …) with their `gyldig-fra`, `<vedtak>`, optional `<beskrivelse>`, and `<endringer>`. When transforming into destination documents, revision `0` can be handled specially (e.g., omitting revision metadata).
+- **`<dokumenter>`** contains the structural hierarchy (`<dokument>` → `<kapittel>` → `<paragraf>` → `<ledd>` / `<ledd-p>` → `<p>` / `<pf>` / `<punktliste>`), where `<ledd-p>` is a shorthand for `<ledd><p>…</p></ledd>` on subsections with only one sentence/paragraph to avoid writing verbose nested XML. Document-level lifecycle dates and `erstatter` live on `<versjon>` / `<revisjon>` rather than `<dokument>`; individual rule nodes inside `<dokument>` carry sparse `gyldig-fra`, `gyldig-til`, and `erstatter` attributes at whichever level an addition, replacement, or deletion occurred.
 
 From a single temporal master file, a multi-stage processing pipeline produces:
 
@@ -51,7 +51,7 @@ Materializing a pre-filtered XML snapshot for each `<revisjon>` date solves two 
 
 ### 3.2 Sentence ID & Hash Enrichment — [`process-rules.ps1`](../../src/static/process-rules.ps1)
 
-Computes a 64-character lowercase hex SHA-256 `hash` and generates (or preserves) a 12-character lowercase hex permanent ID (`pid`) on every `<p>` (*punktum*), `<ledd-p>` (single-sentence subsection shorthand), `<punkt>` (list item), and non-document `<tittel>` (`<kapittel>`/`<paragraf>`) element. See [`process-rules.md`](process-rules.md) for full details.
+Computes a 64-character lowercase hex SHA-256 `hash` and generates (or preserves) a 12-character lowercase hex permanent ID (`pid`) on every `<p>` (*punktum*), `<pf>` (formatted sentence), `<ledd-p>` (single-sentence subsection shorthand), `<punkt>` (list item), and non-document `<tittel>` (`<kapittel>`/`<paragraf>`) element. See [`process-rules.md`](process-rules.md) for full details.
 
 ### 3.3 Preprocess Stage 1: Date Inheritance — [`preprocess1.xslt`](../../src/static/preprocess1.xslt)
 
@@ -60,7 +60,7 @@ Computes a 64-character lowercase hex SHA-256 `hash` and generates (or preserves
 
 ### 3.4 Preprocess Stage 2: Per-Revision Snapshot Splitting — [`preprocess.xslt`](../../src/static/preprocess.xslt)
 
-- **Design goal:** Match every `/r:regelsett/r:revisjoner/r:revisjon`, read `$revisjon` (`@gyldig-fra`) and `$dokumentId` (`@dokument-id`), and emit one standalone XML document per revision (`{$outdirectory}/{$outfilename}-{$revisjon}.xml`) via XSLT 2.0 `<xsl:result-document>`.
+- **Design goal:** Match every `/r:regelsett/r:versjoner/r:versjon/r:revisjoner/r:revisjon`, read `$versjon` (`../../@nummer`), `$revisjonNummer` (`@nummer`), `$revisjon` (`@gyldig-fra`), and `$dokumentId` (`../../@dokument-id`), and emit one standalone XML document per revision (`{$outdirectory}/{$outfilename}-{$revisjon}.xml`) via XSLT 2.0 `<xsl:result-document>`.
 - Within `mode="file"`, each output snapshot is intended to retain only:
   - The `<dokument>` whose `@id` matches `$dokumentId` (e.g., `v1` vs. `v2`), and
   - Descendant provisions whose effective date interval covers `$revisjon`.
@@ -84,4 +84,6 @@ The preprocessing and HTML pipeline in `src/static/` is a work in progress with 
 3. **Parameter names in `transform_html.ps1`:**
    - [`transform_html.ps1`](../../src/static/transform_html.ps1) currently passes `output.filename` and `output.directory`, whereas [`preprocess.xslt`](../../src/static/preprocess.xslt) declares `<xsl:param name="outfilename"/>` and `<xsl:param name="outdirectory"/>`, and Stage 1 (`preprocess1.xslt`) is not yet chained before `preprocess.xslt`.
 4. **Target input of `vedtekter.xslt`:**
-   - [`html/vedtekter.xslt`](../../src/static/html/vedtekter.xslt) still contains an outer `<xsl:template match="r:revisjon">` with `<xsl:result-document href="../output/html/vedtekter-{@ikrafttredelse}.html">` (referencing an older `@ikrafttredelse` attribute name) from before the snapshot-splitting logic was factored out into `preprocess.xslt`, and only covers a subset of rule elements (`<p>`, not yet `<ledd>`, `<pf>`, `<punktliste>`, etc.).
+   - [`html/vedtekter.xslt`](../../src/static/html/vedtekter.xslt) still contains an outer `<xsl:template match="r:revisjon">` (now invoked via `r:versjoner/r:versjon/r:revisjoner/r:revisjon` and reading `../../@dokument-id`) with `<xsl:result-document href="../output/html/vedtekter-{@ikrafttredelse}.html">` (referencing an older `@ikrafttredelse` attribute name) from before the snapshot-splitting logic was factored out into `preprocess.xslt`, and only covers a subset of rule elements (`<p>`, not yet `<ledd>`, `<pf>`, `<punktliste>`, etc.).
+5. **Revisit out-of-sync historical metadata comments:**
+   - XML comments prefixed with `OBS/OUT-OF-SYNC:` in [`vedtekter.xml`](../../src/static/vedtekter.xml) and [`ordensregler.xml`](../../src/static/ordensregler.xml) mark date discrepancies and mismatched `<endring referanse="...">` values discovered during migration to the `<versjon>`/`<revisjon>` hierarchy.

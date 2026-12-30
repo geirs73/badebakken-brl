@@ -9,16 +9,18 @@
     <!-- <xsl:strip-space elements="*" /> -->
     <xsl:output method="xml" indent="no" encoding="utf-8" omit-xml-declaration="yes"/>
 
-    <xsl:template match="/r:regelsett/r:revisjoner/r:revisjon">
+    <xsl:template match="/r:regelsett/r:versjoner/r:versjon/r:revisjoner/r:revisjon">
+        <xsl:variable name="versjon" select="../../@nummer"/>
+        <xsl:variable name="revisjonNummer" select="@nummer"/>
         <xsl:variable name="revisjon" select="@gyldig-fra"/>
-        <xsl:variable name="dokumentId" select="@dokument-id"/>
+        <xsl:variable name="dokumentId" select="../../@dokument-id"/>
         <xsl:message>
             <xsl:value-of select="$outfilename"/>
             <xsl:value-of select="$outdirectory"/>
         </xsl:message>
         <xsl:message><xsl:text>Fant revisjon: </xsl:text><xsl:value-of
                 select="$revisjon"/></xsl:message>
-                <xsl:message><xsl:text>Fant dokumentId: </xsl:text><xsl:value-of select="@dokument-id"/></xsl:message>
+                <xsl:message><xsl:text>Fant dokumentId: </xsl:text><xsl:value-of select="$dokumentId"/></xsl:message>
         <xsl:result-document
             href="{$outdirectory}/{$outfilename}-{$revisjon}.xml" method="xml" omit-xml-declaration="yes" validation="lax">
             <xsl:apply-templates select="/" mode="file">

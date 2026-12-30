@@ -16,21 +16,21 @@
 
     <!-- rot-node -->
     <xsl:template match="/r:regelsett">
-        <xsl:apply-templates select="r:revisjoner"/>
+        <xsl:apply-templates select="r:versjoner/r:versjon/r:revisjoner/r:revisjon"/>
     </xsl:template>
     <xsl:template match="r:revisjon">
         <xsl:variable name="revisjon" select="@gyldig-fra"/>
-        <xsl:variable name="dokumentId" select="@dokument-id"/>
+        <xsl:variable name="dokumentId" select="../../@dokument-id"/>
 
         <xsl:message><xsl:text>Fant revisjon: </xsl:text><xsl:value-of
                 select="@gyldig-fra"/></xsl:message>
-                <xsl:message><xsl:text>Fant dokumentId: </xsl:text><xsl:value-of select="@dokument-id"/></xsl:message>
+                <xsl:message><xsl:text>Fant dokumentId: </xsl:text><xsl:value-of select="$dokumentId"/></xsl:message>
         <xsl:result-document
             href="../output/html/vedtekter-{@ikrafttredelse}.html" method="html" omit-xml-declaration="yes" validation="lax">
             <html>
                 <xsl:apply-templates select="/r:regelsett/r:dokumenter/*">
                     <xsl:with-param name="ikrafttredelse" select="@gyldig-fra"/>
-                    <xsl:with-param name="dokumentId" select="@dokument-id"/>
+                    <xsl:with-param name="dokumentId" select="$dokumentId"/>
                 </xsl:apply-templates>
             </html>
         </xsl:result-document>

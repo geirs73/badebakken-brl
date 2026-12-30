@@ -12,10 +12,10 @@
 
   <xs:complexType name="typ_regelsett">
     <xs:sequence>
-      <xs:element name="revisjoner" minOccurs="0">
+      <xs:element name="versjoner" minOccurs="0">
         <xs:complexType>
           <xs:sequence>
-            <xs:element name="revisjon" type="r:typ_revisjon" minOccurs="0" maxOccurs="unbounded" />
+            <xs:element name="versjon" type="r:typ_versjon" minOccurs="1" maxOccurs="unbounded" />
           </xs:sequence>
         </xs:complexType>
       </xs:element>
@@ -27,6 +27,23 @@
         </xs:complexType>
       </xs:element>
     </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="typ_versjon">
+    <xs:sequence>
+      <xs:element name="beskrivelse" type="xs:normalizedString" minOccurs="0" />
+      <xs:element name="revisjoner" minOccurs="1">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="revisjon" type="r:typ_revisjon" minOccurs="1" maxOccurs="unbounded" />
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="nummer" type="xs:positiveInteger" use="required" />
+    <xs:attribute name="dokument-id" type="xs:IDREF" use="required" />
+    <xs:attribute name="erstatter" type="xs:IDREFS" use="optional" />
+    <xs:attribute name="gyldig-til" type="xs:date" use="optional" default="9999-01-01" />
   </xs:complexType>
 
   <xs:complexType name="typ_revisjon">
@@ -41,9 +58,9 @@
         </xs:complexType>
       </xs:element>
     </xs:all>
+    <xs:attribute name="nummer" type="xs:nonNegativeInteger" use="required" />
     <xs:attribute name="vedtaksdato" type="xs:date" use="optional" />
     <xs:attribute name="gyldig-fra" type="xs:date" use="required" />
-    <xs:attribute name="dokument-id" type="xs:IDREF" use="required" />
   </xs:complexType>
 
   <xs:complexType name="typ_endring">
@@ -70,9 +87,6 @@
       </xs:choice>
     </xs:sequence>
     <xs:attributeGroup ref="r:ag_nummerert_under" />
-    <xs:attribute name="gyldig-fra" type="xs:date" use="required" />
-    <xs:attribute name="gyldig-til" type="xs:date" use="optional" default="9999-01-01" />
-    <xs:attribute name="erstatter" type="xs:IDREFS" />
     <xs:attributeGroup ref="r:ag_id" />
   </xs:complexType>
 

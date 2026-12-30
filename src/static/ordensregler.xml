@@ -1,14 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <regelsett xmlns="urn:net.yxney.boligselskapsregler">
-  <revisjoner>
-    <revisjon vedtaksdato="1989-04-18" gyldig-fra="1989-04-18" dokument-id="ordensregler-1987">
-      <vedtak>vedtatt på konstituerende generalforsamling 19. februar 1987 med senere endringer,
-        senest 18. april 1989</vedtak>
-      <!-- <endringer> <endring referanse="foobar" handling="tillegg" /> </endringer> -->
-    </revisjon>
-  </revisjoner>
+  <versjoner>
+    <!-- OBS/OUT-OF-SYNC: Tidligere hadde <dokument id="ordensregler-1987">
+    gyldig-fra="1987-01-01" (fjernet fra <dokument>), mens <revisjon> har
+    vedtaksdato/gyldig-fra="1989-04-18" og vedtaket nevner opprinnelig vedtak
+    19. februar 1987. Bekreft dato og om 1989-04-18 bør være revisjon 1. -->
+    <versjon nummer="1" dokument-id="ordensregler-1987">
+      <revisjoner>
+        <revisjon nummer="0" vedtaksdato="1989-04-18" gyldig-fra="1989-04-18">
+          <vedtak>vedtatt på konstituerende generalforsamling 19. februar 1987 med senere endringer,
+            senest 18. april 1989</vedtak>
+          <!-- <endringer> <endring referanse="foobar" handling="tillegg" /> </endringer> -->
+        </revisjon>
+      </revisjoner>
+    </versjon>
+  </versjoner>
   <dokumenter>
-    <dokument gyldig-fra="1987-01-01" id="ordensregler-1987" nummerert-under="1">
+    <dokument id="ordensregler-1987" nummerert-under="1">
       <tittel>Husordensregler for Badebakken Borettslag</tittel>
 
       <paragraf id="p1987-1">
